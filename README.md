@@ -1,6 +1,6 @@
-# Dumpster
+# [헌옷수거함](https://jsbeep.github.io/)
 
-옵시디언 메모를 노드·엣지 그래프로 뽑아, 컬렉션별로 이어 읽는 칸 탐색기로 보여주는 아카이브 블로그
+블로그 만들려고 온몸비틀기
 
 ```bash
 cp .env.example .env   # 기본은 가짜 볼트(fixtures/vault)
