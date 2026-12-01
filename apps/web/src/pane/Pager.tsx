@@ -2,11 +2,12 @@ import { cx } from '@dumpster/blocks'
 import type { Doc, GraphIndex } from '@dumpster/schema'
 import { ArrowLeft, ArrowRight, GitBranch } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { branchInfo } from '../core/links'
+import { branchInfo, nextBranch } from '../core/links'
 import type { Action, Slot } from '../core/view'
 import { DocLink } from '../ui/DocLink'
 
-// 이전/다음 — 지금 칸 안에서 (흐름 칸이면 흐름 글, 연관 칸이면 펼친 탭만 바뀜). 다음 글이 여럿이면 갈래 목록
+// 이전/다음 — 지금 칸 안에서 (흐름 칸이면 흐름 글, 연관 칸이면 펼친 탭만 바뀜). 다음 글이 여럿이면 갈래 목록,
+// 갈래 끝 글이면 '이 갈래의 마지막 글' 안내 + 남은 갈래(없으면 본줄기)로 바로 가는 카드 (core/links nextBranch)
 
 const pg = {
   card: 'flex min-w-0 flex-col gap-1 rounded-lg border border-line px-4 py-3 transition-colors hover:border-slate-300 hover:bg-hover',
@@ -21,6 +22,7 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
   const nexts = ix.nextOf.get(doc.id) ?? []
   if (!prev && !nexts.length) return null
   const step = (id: string) => () => dispatch({ type: 'step', slot, id })
+  const after = nextBranch(ix, doc.id)
   const colTitle = (cid: string) => ix.collectionsById.get(cid)?.title
 
   let right: ReactNode = null
@@ -71,8 +73,24 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
         })}
       </div>
     )
+  } else if (after) {
+    right = (
+      <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line" data-pg-end>
+        <span className="border-b border-dashed border-line px-4 py-2 text-right text-[12.5px] text-slate-400">이 갈래의 마지막 글</span>
+        <DocLink id={after.doc.id} onGo={step(after.doc.id)} className="flex min-w-0 flex-col items-end gap-1 px-4 py-3 text-right transition-colors hover:bg-hover" data-pg={after.trunk ? 'trunk' : 'next-branch'}>
+          <span className={pg.k}>
+            {after.trunk ? '본줄기 이어 읽기' : '다음 갈래'}
+            {after.trunk ? <ArrowRight size={14} aria-hidden /> : <GitBranch size={14} aria-hidden />}
+          </span>
+          <span className={pg.t}>{after.doc.title}</span>
+          <span className="line-clamp-1 text-[11.5px] text-slate-400">
+            ‹{after.fork.title}›에서 {after.trunk ? '이어짐' : '갈라짐'}
+          </span>
+        </DocLink>
+      </div>
+    )
   } else if (prev) {
-    right = <span className="flex items-center justify-center rounded-lg border border-dashed border-line px-4 py-3 text-[13px] text-slate-400">이 갈래의 마지막 글</span>
+    right = <span className="flex items-center justify-center rounded-lg border border-dashed border-line px-4 py-3 text-[13px] text-slate-400">마지막 글</span>
   }
 
   return (

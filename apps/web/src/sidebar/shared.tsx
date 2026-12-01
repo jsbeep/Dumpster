@@ -1,11 +1,11 @@
-import { Clock, FolderTree, Hash, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { Clock, FolderTree, Github, Hash, Linkedin, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { IconButton } from '../ui/IconButton'
+import { IconButton, IconLink } from '../ui/IconButton'
 import { SITE } from '../ui/site'
 import { isDark, onSystemTheme, toggleTheme } from '../ui/theme'
 import type { SideTab } from './useSidebarList'
 
-// 사이드바 조각 여럿이 같이 쓰는 것 — 목록 탭, 로고, 테마 버튼, 글 줄 모양
+// 사이드바 조각 여럿이 같이 쓰는 것 — 목록 탭, 로고, 테마 버튼, 사이트 링크, 글 줄 모양
 
 export const TABS: { tab: SideTab; icon: LucideIcon; label: string }[] = [
   { tab: 'collections', icon: FolderTree, label: '컬렉션' },
@@ -47,5 +47,20 @@ export function ThemeToggle({ size }: { size: 'lg' | 'xl' }) {
     <IconButton label={dark ? '라이트 모드' : '다크 모드'} size={size} tone="side" onClick={() => setDark(toggleTheme())}>
       <Icon size={16} />
     </IconButton>
+  )
+}
+
+// 사이트 주인 링크 — 전체 단계 맨 아래 (ui/site links)
+// 폰 서랍은 상자가 화면 끝에서 12px 떠 있어(frame.drawer) 그 12px이 곧 아래 여백 → 위만 12px. 버튼(40px)은 위아래 8px씩 겹쳐 줄을 낮춘다
+export function SiteLinks() {
+  return (
+    <div className="mx-3 flex shrink-0 items-center gap-1 border-t border-line py-1 max-[720px]:pb-0 max-[720px]:pt-3 max-[720px]:[&>a]:-my-2" data-site-links>
+      <IconLink href={SITE.links.github} label="GitHub" size="lg" tone="side">
+        <Github size={16} aria-hidden />
+      </IconLink>
+      <IconLink href={SITE.links.linkedin} label="LinkedIn" size="lg" tone="side">
+        <Linkedin size={16} aria-hidden />
+      </IconLink>
+    </div>
   )
 }

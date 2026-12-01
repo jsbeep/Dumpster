@@ -509,7 +509,7 @@ describe('코드·카드 링크·표·구분선', () => {
   })
 })
 
-describe('생 HTML — 렌더하지 않고 글자로', () => {
+describe('생 HTML — 받는 태그 말고는 글자로', () => {
   it('인라인 태그는 글자 그대로, <br>만 줄바꿈', () => {
     expect(inlines('<span class="red">빨강</span><br>다음 <u>밑줄</u>')).toEqual([
       { text: '<span class="red">빨강</span>\n다음 <u>밑줄</u>' },
@@ -520,8 +520,85 @@ describe('생 HTML — 렌더하지 않고 글자로', () => {
     expect(blocks('<div class="p-4">\n  <b>안</b>\n</div>')).toEqual([{ type: 'paragraph', inlines: [{ text: '<div class="p-4">\n  <b>안</b>\n</div>' }] }])
   })
 
+  it('글자로 둔 태그는 종류마다 한 번 경고 — <br>·주석·코드는 빼고', () => {
+    expect(parse('<u>가</u> <u>나</u><br>\n<!-- <b> -->\n\n`<i>`\n\n<div class="x">\n<u>다</u>\n</div>').warnings).toEqual([
+      'HTML 태그는 글자 그대로: <u>',
+      'HTML 태그는 글자 그대로: <div>',
+    ])
+  })
+
   it('<!-- -->는 옵시디언에서도 안 보이므로 지운다', () => {
     expect(blocks('<!-- 비밀 -->\n\n앞 <!-- 비밀2 --> 뒤\n\n<!--\n여러\n\n줄\n-->')).toEqual([{ type: 'paragraph', inlines: [{ text: '앞  뒤' }] }])
+  })
+})
+
+describe('<font color> → 글자색', () => {
+  const red = '#c00000'
+  it('따옴표 종류·대소문자, 앞뒤 글자는 그대로', () => {
+    expect(inlines('앞 <font color="#C00000">빨강</font> 뒤')).toEqual([{ text: '앞 ' }, { text: '빨강', color: red }, { text: ' 뒤' }])
+    expect(inlines("<FONT face='x' color='red'>빨강</FONT>")).toEqual([{ text: '빨강', color: 'red' }])
+    expect(inlines('<font color=#abc>a</font>')).toEqual([{ text: 'a', color: '#abc' }])
+  })
+  it('굵게 안·밖, 링크·코드, 줄바꿈과 섞여도', () => {
+    expect(inlines('(**<font color="#c00000">답: v2 + v3</font>**)')).toEqual([{ text: '(' }, { text: '답: v2 + v3', bold: true, color: red }, { text: ')' }])
+    expect(inlines('<font color="#c00000">가 **나** `다`\n라</font>')).toEqual([
+      { text: '가 ', color: red },
+      { text: '나', bold: true, color: red },
+      { text: ' ', color: red },
+      { text: '다', code: true, color: red },
+      { text: '\n라', color: red },
+    ])
+  })
+  it('겹치면 안쪽 색, 닫으면 바깥 색으로', () => {
+    expect(inlines('<font color="red">가<font color="blue">나</font>다</font>라')).toEqual([
+      { text: '가', color: 'red' },
+      { text: '나', color: 'blue' },
+      { text: '다', color: 'red' },
+      { text: '라' },
+    ])
+  })
+  it('안 닫으면 문단 끝까지만, 짝 없는 </font>는 무시', () => {
+    const r = parse('<font color="red">가\n\n나</font>')
+    expect(r.blocks).toEqual([
+      { type: 'paragraph', inlines: [{ text: '가', color: 'red' }] },
+      { type: 'paragraph', inlines: [{ text: '나' }] },
+    ])
+    expect(r.warnings).toEqual([])
+  })
+  it('#hex·색 이름이 아닌 값은 버리고 글자만', () => {
+    for (const bad of ['red;background:url(//x)', 'var(--x)', 'rgb(1,2,3)', '#12', '']) {
+      expect(inlines(`<font color="${bad}">가</font>`)).toEqual([{ text: '가' }])
+    }
+  })
+  it('표 칸·코드 안', () => {
+    const [table] = blocks('| a |\n|---|\n| <font color="red">가</font> |')
+    expect(table).toMatchObject({ rows: [[[{ text: '가', color: 'red' }]]] })
+    expect(inlines('`<font color="red">`')).toEqual([{ text: '<font color="red">', code: true }])
+  })
+})
+
+describe('<aside> → note 콜아웃', () => {
+  const p = (text: string) => ({ type: 'paragraph', inlines: [{ text }] })
+  const aside = (title: object[], children: object[]) => ({ type: 'callout', kind: 'note', title, fold: 'none', children })
+  it('빈 줄로 떨어진 본문은 마크다운 그대로, 첫 문단이 이모지뿐이면 제목으로', () => {
+    expect(blocks('앞\n\n<aside>\n\n📢\n\n- 하나\n\n</aside>\n\n뒤')).toEqual([
+      p('앞'),
+      aside([{ text: '📢' }], [{ type: 'list', ordered: false, items: [{ inlines: [{ text: '하나' }], children: [] }] }]),
+      p('뒤'),
+    ])
+    expect(blocks('<aside class="custom-aside">\n\n1\n\n</aside>')).toEqual([aside([], [p('1')])]) // 숫자는 이모지가 아니다
+  })
+  it('빈 줄 없는 한 덩어리', () => {
+    expect(blocks('<aside>한 줄</aside>')).toEqual([aside([], [p('한 줄')])])
+    expect(blocks('<aside>\n두\n줄\n</aside>')).toEqual([aside([], [p('두\n줄')])])
+  })
+  it('겹친 aside는 짝을 맞춘다', () => {
+    expect(blocks('<aside>\n\n가\n\n<aside>\n\n나\n\n</aside>\n\n다\n\n</aside>')).toEqual([aside([], [p('가'), aside([], [p('나')]), p('다')])])
+  })
+  it('안 닫으면 예전처럼 글자 + 경고', () => {
+    const r = parse('<aside>\n\n가')
+    expect(r.blocks).toEqual([p('<aside>'), p('가')])
+    expect(r.warnings).toEqual(['HTML 태그는 글자 그대로: <aside>'])
   })
 })
 

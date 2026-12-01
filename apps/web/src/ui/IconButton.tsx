@@ -1,5 +1,5 @@
 import { cx } from '@dumpster/blocks'
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
 
 // 아이콘만 있는 네모 버튼 — 툴팁(data-tt, TooltipLayer)과 화면 읽기(aria-label)를 label 하나로
 //   size  : xs 검색칸 안 지우기 · sm 사이드바 줄 안 · md 칸 머리·찾기 줄 · lg 사이드바 머리 · xl 레일
@@ -9,7 +9,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 //   reveal: 줄에 마우스를 올려야(또는 키보드로 줄 안에 포커스) 보임 — display를 inline-flex 대신 hidden + group-hover
 //   tip   : 툴팁이 label과 다를 때 (단축키·설명을 덧붙임)
 // 같은 속성 클래스를 두 개 겹치지 않게 크기·색·display는 각각 하나만 고른다 (cx는 겹친 클래스를 정리하지 않는다).
-// className은 자리(absolute 등)에만 쓴다
+// className은 자리(absolute 등)에만 쓴다. IconLink = 같은 모양의 바깥 링크(새 탭)
 const SIZE = {
   xs: 'h-5 w-5 rounded',
   sm: 'h-6 w-6 rounded-md',
@@ -43,5 +43,21 @@ export function IconButton({ label, tip, size = 'md', tone = 'page', on = false,
     <button type="button" className={cx(reveal ? REVEAL : SHOW, BASE, SIZE[size], on ? ON : TONE[tone], className)} aria-label={label} data-tt={tip ?? label} {...rest}>
       {children}
     </button>
+  )
+}
+
+interface LinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'aria-label' | 'children' | 'target' | 'rel'> {
+  href: string
+  label: string
+  size?: keyof typeof SIZE
+  tone?: keyof typeof TONE
+  children: ReactNode
+}
+
+export function IconLink({ label, size = 'md', tone = 'page', className, children, ...rest }: LinkProps) {
+  return (
+    <a className={cx(SHOW, BASE, SIZE[size], TONE[tone], className)} target="_blank" rel="noopener noreferrer" aria-label={label} data-tt={label} {...rest}>
+      {children}
+    </a>
   )
 }

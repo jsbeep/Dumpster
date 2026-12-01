@@ -90,6 +90,81 @@
       ]
     },
     {
+      "type": "paragraph",
+      "inlines": [
+        {
+          "text": "글자색은 받는다: "
+        },
+        {
+          "text": "빨간 글자",
+          "color": "#c00000"
+        },
+        {
+          "text": " · "
+        },
+        {
+          "text": "굵은 빨강",
+          "bold": true,
+          "color": "#c00000"
+        },
+        {
+          "text": " · "
+        },
+        {
+          "text": "노란 글자와 ",
+          "color": "#ffc000"
+        },
+        {
+          "text": "코드",
+          "code": true,
+          "color": "#ffc000"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": [
+        {
+          "text": "⛔"
+        }
+      ],
+      "fold": "none",
+      "children": [
+        {
+          "type": "paragraph",
+          "inlines": [
+            {
+              "text": "노션에서 옮긴 콜아웃 — "
+            },
+            {
+              "text": "굵게",
+              "bold": true
+            },
+            {
+              "text": "도 된다"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": [],
+      "fold": "none",
+      "children": [
+        {
+          "type": "paragraph",
+          "inlines": [
+            {
+              "text": "빈 줄 없이 쓴 한 줄짜리"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "heading",
       "level": 2,
       "anchor": "닫히지-않은-주석",
@@ -110,6 +185,7 @@
   ],
   "refs": [],
   "warnings": [
-    "닫는 %% 없음 → 문서 끝까지 주석으로 지움"
+    "닫는 %% 없음 → 문서 끝까지 주석으로 지움",
+    "HTML 태그는 글자 그대로: <span>"
   ]
 }

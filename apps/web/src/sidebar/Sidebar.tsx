@@ -1,3 +1,4 @@
+import { cx } from '@dumpster/blocks'
 import type { GraphIndex } from '@dumpster/schema'
 import { AnimatePresence, m } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
@@ -74,6 +75,21 @@ export function Sidebar(p: Props) {
   const panelRef = useRef<HTMLElement>(null)
   const toRail = useCallback(() => setMode('rail'), [setMode])
   useOutsideTap(panelRef, overlayOpen, toRail)
+
+  // 폰 서랍(좁은 창)에서 휠을 굴려도 뒤 문서는 그대로 — 목록 밖(로고·찾기·토글·링크)이거나 목록에 그 방향으로 더 굴릴 데가 없으면 막는다.
+  // 손가락은 CSS로 막아서 여기서 안 듣는다(아래 폰 서랍). Ctrl+휠(확대)은 그대로
+  const drawerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = drawerRef.current
+    if (!p.phone || !el) return
+    const h = (e: WheelEvent) => {
+      const list = bodyRef.current
+      const left = list?.contains(e.target as Node) ? (e.deltaY < 0 ? list.scrollTop : list.scrollHeight - list.clientHeight - list.scrollTop) : 0
+      if (!e.ctrlKey && left <= 1) e.preventDefault() // 1 = SidebarList styles.fill의 1px
+    }
+    el.addEventListener('wheel', h, { passive: false })
+    return () => el.removeEventListener('wheel', h)
+  }, [p.phone, bodyRef])
 
   // j/k — 트리에서 지금 글 줄의 다음/이전 줄
   useKeyDown((e) => {
@@ -154,10 +170,12 @@ export function Sidebar(p: Props) {
   )
 
   // 폰: 서랍 — 사이드바+칸 묶음을 App이 옆으로 민다. 여기선 제 폭으로 전체 내용만
+  // 서랍 안을 끌어도 뒤 문서는 안 굴러간다 (12-01): 손가락은 touch-action — 로고·찾기·토글·링크 줄에서 끌기를 막고(누르기·핀치는 됨),
+  // 목록은 스크롤 상자라 이 제한이 풀린다(WebKit computeUsedTouchAction). 목록 끝·짧은 목록은 overscroll-contain(SidebarList body·fill), 휠은 위 리스너
   if (p.phone) {
     return (
-      <aside className="h-full shrink-0 border-r border-line" style={{ width: p.drawerWidth }} aria-label="사이드바" data-sidebar="drawer">
-        <div className={styles.card}>{full}</div>
+      <aside ref={drawerRef} className="h-full shrink-0 border-r border-line" style={{ width: p.drawerWidth }} aria-label="사이드바" data-sidebar="drawer">
+        <div className={cx(styles.card, 'touch-pinch-zoom')}>{full}</div>
       </aside>
     )
   }

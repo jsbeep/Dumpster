@@ -56,6 +56,10 @@ export const kitchenSink: Block[] = [
     t(' · '),
     t('형광펜 위 코드', { highlight: true, code: true }),
     t(' · '),
+    t('글자색', { color: '#c00000' }),
+    t(' · '),
+    t('굵은 글자색', { color: '#0070c0', bold: true }),
+    t(' · '),
     t('취소된 굵은 기울임', { strike: true, bold: true, italic: true }),
   ),
   p(

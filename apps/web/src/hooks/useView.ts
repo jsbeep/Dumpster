@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Store } from '../core/data'
 import { hashOf, parseHash } from '../core/route'
 import type { GraphIndex } from '@dumpster/schema'
-import { activeOf, freshDocs, isView, reduce, routeOf, shownDocs, viewOfRoute, type Action, type Slot, type View } from '../core/view'
+import { activeOf, isView, reduce, routeOf, shownDocs, staleDocs, viewOfRoute, type Action, type Slot, type View } from '../core/view'
 import { forget, saveNow, seed, type ScrollMap } from './scrollMemory'
 
 // 칸 상태 훅 — reduce(순수 함수) 결과를 화면·브라우저 기록에 옮긴다 (design.md §3 "칸")
@@ -12,7 +12,7 @@ import { forget, saveNow, seed, type ScrollMap } from './scrollMemory'
 //   pending: 글이 칸에 놓인 뒤 할 일(Land) — 그 글이 놓인 칸이 본문을 받은 뒤 한 번만 (pane/useScroll useLanding)
 //   dir  : 새 글이 칸에 들어오는 방향 (1 = 오른쪽에서, -1 = 왼쪽에서, 0 = 제자리) — 칸 애니메이션용
 // 기록 한 칸 = { view, slot, scroll } — scroll은 그 기록에서 보이던 글들의 칸 안 자리 (hooks/scrollMemory).
-//   새 기록을 쌓기 직전에 지금 기록의 scroll을 적고, 처음 여는 글의 기억은 지운다(맨 위부터).
+//   새 기록을 쌓기 직전에 지금 기록의 scroll을 적고, 처음 여는 글의 기억은 지운다(맨 위부터 — 분기점 예외는 core/view staleDocs).
 //   뒤로/앞으로로 칸에 새로 들어오는 글은 그 기록의 scroll로 (계속 보이던 칸은 그대로)
 
 export interface Pulse {
@@ -139,7 +139,7 @@ export function useView(store: Store) {
     const s: Slot = !v.tabs.length ? 'main' : (r.slot ?? slotRef.current)
     if (r.history !== 'none') {
       if (r.history === 'push') saveNow() // 떠나는 기록에 지금 자리를 적고
-      forget(freshDocs(before, v)) // 처음 여는 글은 맨 위부터
+      forget(staleDocs(store.index, before, action, v)) // 처음 여는 글은 맨 위부터 (분기점으로 돌아올 때 빼고)
       if (r.history === 'push') {
         history.pushState({ view: v, slot: s } satisfies Saved, '', hashOf(routeOf(v)))
       } else history.replaceState({ ...current(), view: v, slot: s } satisfies Saved, '', hashOf(routeOf(v)))

@@ -172,5 +172,9 @@
       "target": "doc:OS 설치"
     }
   ],
-  "warnings": []
+  "warnings": [
+    "HTML 태그는 글자 그대로: <div>",
+    "HTML 태그는 글자 그대로: <p>",
+    "HTML 태그는 글자 그대로: <span>"
+  ]
 }

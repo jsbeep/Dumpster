@@ -1,8 +1,8 @@
 import { BlockRenderer, cx } from '@dumpster/blocks'
 import type { Doc, GraphIndex } from '@dumpster/schema'
-import { ArrowDownLeft, ArrowUpRight, CornerUpLeft } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, CornerUpLeft, Link2 } from 'lucide-react'
 import { memo, useCallback, type RefObject } from 'react'
-import { backlinks, outLinks } from '../core/links'
+import { backlinks, outLinks, seeAlso } from '../core/links'
 import type { Action, Slot, View } from '../core/view'
 import type { Land } from '../hooks/useView'
 import type { Zoom } from '../Lightbox'
@@ -13,7 +13,7 @@ import { Links } from './Links'
 import { Pager } from './Pager'
 import { frame } from './styles'
 
-// 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목 · 날짜·태그·↙↗ 개수 · 블록 · 이전/다음 카드 · 연결 목록
+// 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목 · 날짜·태그·↙↗·함께 볼 글 개수 · 블록 · 이전/다음 카드 · 연결 목록
 
 const styles = {
   cfrom: 'mt-1.5 flex w-fit max-w-full items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[12.5px] text-slate-500 transition-colors hover:text-slate-900',
@@ -21,7 +21,7 @@ const styles = {
   meta: 'mb-[26px] mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] tabular-nums text-slate-500',
   // 날짜(툴팁 = 쓴 날 자세히 · 얼마 전 · 고친 날)·#태그(→ 사이드바 태그 목록) — 글자 그대로, 누를 수 있는 티는 마우스 바탕만
   metaBtn: '-mx-1 rounded px-1 transition-colors hover:bg-hover hover:text-slate-900',
-  // ↙↗ 개수 — 알약 대신 글자 + 아이콘
+  // ↙↗·함께 볼 글 개수 — 알약 대신 글자 + 아이콘
   count: 'inline-flex items-center gap-0.5 rounded px-1 -mx-1 font-medium text-slate-500 transition-colors hover:bg-hover hover:text-slate-900',
   gone: 'm-auto p-6 text-center text-[14px] text-slate-500',
 } as const
@@ -51,6 +51,7 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
   const crossPrev = prev && prev.collectionId !== doc.collectionId ? prev : undefined
   const bl = backlinks(ix, doc.id)
   const ol = outLinks(ix, doc.id)
+  const sa = seeAlso(ix, doc.id)
 
   return (
     <article
@@ -97,6 +98,12 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
           <button type="button" className={styles.count} onClick={() => onJump(`links-out-${slot}`)} data-tt={`이 글이 가리키는 글 ${ol.length}개`} data-count="out">
             <ArrowUpRight size={14} aria-hidden />
             {ol.length}
+          </button>
+        )}
+        {sa.length > 0 && (
+          <button type="button" className={styles.count} onClick={() => onJump(`links-sa-${slot}`)} data-tt={`함께 볼 글 ${sa.length}개`} data-count="sa">
+            <Link2 size={14} aria-hidden />
+            {sa.length}
           </button>
         )}
       </div>

@@ -2,7 +2,7 @@ import { buildGraphIndex } from '@dumpster/schema'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { buildGraph } from '../../builder/src/build'
-import { backlinks, branchInfo, descendants, linkMarks, outLinks, seeAlso } from '../src/core/links'
+import { backlinks, branchInfo, descendants, linkMarks, nextBranch, outLinks, seeAlso } from '../src/core/links'
 import { searchDocs } from '../src/core/search'
 
 // 글 끝 목록·트리 ↙/↗·갈래 카드 계산 — 짜가 볼트 그래프 그대로
@@ -78,6 +78,36 @@ describe('갈래', () => {
     const info = branchInfo(ix, id('회고 - 도커 쓸만한가'))
     expect(info.count).toBe(1 + descendants(ix, id('회고 - 도커 쓸만한가')).length)
     expect(info.exits).toEqual([ix.docsById.get(id('k3s 도전기'))!.collectionId])
+  })
+})
+
+describe('갈래 끝 글 다음', () => {
+  const after = (t: string) => {
+    const n = nextBranch(ix, id(t))
+    return n && [n.doc.title, n.fork.title, n.trunk]
+  }
+  it('가장 가까운 분기점의 다음 갈래', () => {
+    expect(after('HTTPS 인증서')).toEqual(['컨테이너 뭐 올리지', '도커 설치', false])
+    expect(after('자막 깨짐')).toEqual(['하드웨어 트랜스코딩', 'Jellyfin 올리기', false])
+  })
+  it('거기 남은 갈래가 없으면 위 분기점으로 올라간다', () => {
+    expect(after('하드웨어 트랜스코딩')).toEqual(['회고 - 도커 쓸만한가', '도커 설치', false])
+  })
+  it('곁가지를 다 읽었으면 본줄기', () => {
+    expect(after('노드 하나 더 1')).toEqual(['노드 하나 더', 'k3s 도전기', true])
+  })
+  it('다음 글이 있거나(갈래 중간·분기점·다른 컬렉션으로 이어짐) 덩어리의 끝이면 없음', () => {
+    for (const t of ['DDNS 붙이기', '도커 설치', '회고 - 도커 쓸만한가', '노드 하나 더', 'OT.홈서버 시즌2', '전원 어댑터 메모', '닭과 달걀 A', '함정 모음']) expect([t, after(t)]).toEqual([t, null])
+    expect(nextBranch(ix, '없는 글')).toBeNull()
+  })
+  it('끝 글이면 언제나 j(트리 다음 줄)와 같은 글', () => {
+    for (const c of graph.collections) {
+      const rows = ix.tree(c.id).rows
+      rows.forEach((r, i) => {
+        const n = nextBranch(ix, r.docId)
+        if (n) expect(n.doc.id).toBe(rows[i + 1].docId)
+      })
+    }
   })
 })
 

@@ -4,7 +4,8 @@ import { isView, shownDocs } from '../core/view'
 //   세션: 칸이 스크롤될 때마다 적고(Pane), 칸이 새로 그려지면 그 자리로 → 탭 전환·접었다 펴기·흐름 칸으로 옮기기
 //   기록: 스크롤이 멈추면 지금 기록(history.state.scroll)에 그 기록에서 보이는 글들의 자리를 덮어쓴다
 //         → 뒤로/앞으로 때 새로 그려지는 칸은 그 기록의 자리로, 새로고침해도 그 자리로
-//   처음 여는 글(직전 칸 상태에 없던 글 — freshDocs)은 기억을 지워 맨 위부터. 트리로 다시 열어도 맨 위 (useView)
+//   처음 여는 글(직전 칸 상태에 없던 글)은 기억을 지워 맨 위부터. 트리로 다시 열어도 맨 위.
+//   분기점만은 이전/다음·브레드크럼으로 돌아오면 읽던 자리로 (core/view staleDocs)
 
 export type ScrollMap = Record<string, number>
 

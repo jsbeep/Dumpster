@@ -13,14 +13,14 @@ import { IconButton } from '../ui/IconButton'
 import { collapseNow, collapseY } from '../ui/motion'
 import { SITE } from '../ui/site'
 import { Recent } from './Recent'
-import { item, Logo, TABS, ThemeToggle } from './shared'
+import { item, Logo, SiteLinks, TABS, ThemeToggle } from './shared'
 import { Tags } from './Tags'
 import { Tree } from './Tree'
 import { useSearch } from './useSearch'
 import type { ListState } from './useSidebarList'
 
 // 사이드바 전체 단계의 내용 (붙어 있을 때·떠 있을 때·폰 서랍 모두 이것)
-//   [로고(=접기) 헌옷수거함(=첫 화면)/jsbeep ☾] · 찾기칸 · [컬렉션|최근|태그] · ── · 목록
+//   [로고(=접기) 헌옷수거함(=첫 화면)/jsbeep ☾] · 찾기칸 · [컬렉션|최근|태그] · ── · 목록 · [깃허브 링크드인]
 //   검색어가 있으면 목록 대신 찾은 글: 제목·별칭으로 찾은 글 → "본문에서"(두 글자부터, 걸린 줄 + 헤딩 · 누르면 그 헤딩까지)
 //   / · Ctrl/⌘+K = 찾기칸으로 (Sidebar)
 
@@ -39,6 +39,8 @@ const styles = {
   segOn: 'bg-page text-slate-900 shadow-sm',
   divider: 'mx-3 my-2.5 h-px shrink-0 bg-line',
   body: 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-3', // 끝까지 굴려도 뒤(폰은 문서)가 안 따라 굴러감
+  // 폰: 목록이 짧아도 늘 1px은 굴러가게 — 굴릴 게 없는 상자엔 overscroll-contain이 안 먹는 브라우저가 있어서, 긴 목록과 같은 조건으로 (12-01)
+  fill: 'max-[720px]:min-h-[calc(100%+1px)]',
   // 컬렉션 줄 (mongolive ConnectionsTree 행)
   collRow: 'group flex h-8 max-[720px]:h-9 w-full shrink-0 items-center gap-1.5 rounded-md pr-1 text-left text-[13px] transition-colors hover:bg-side-hover',
   collBtn: 'flex min-w-0 flex-1 items-center gap-1.5 self-stretch pl-0.5 text-left',
@@ -315,8 +317,9 @@ export function SidebarList(p: Props) {
       </div>
       <div className={styles.divider} />
       <div className={styles.body} ref={p.bodyRef}>
-        {body}
+        <div className={styles.fill}>{body}</div>
       </div>
+      <SiteLinks />
     </>
   )
 }

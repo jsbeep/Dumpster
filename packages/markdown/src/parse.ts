@@ -54,6 +54,7 @@ interface Fmt {
   code?: true
   strike?: true
   highlight?: true
+  color?: string
   link?: InlineLink
 }
 // opaque: 코드·위키링크 글자·생 HTML — 그 안의 == ^id 는 문법으로 안 본다
@@ -122,7 +123,24 @@ class Converter {
 
   // --- 블록 ---
   private blocks(nodes: M.RootContent[]): Block[] {
-    return nodes.flatMap((n) => this.block(n))
+    const out: Block[] = []
+    for (let i = 0; i < nodes.length; i++) {
+      const end = asideEnd(nodes, i)
+      if (end === null) out.push(...this.block(nodes[i]))
+      else {
+        out.push(this.aside(nodes.slice(i + 1, end)))
+        i = end
+      }
+    }
+    return out
+  }
+
+  // <aside> … </aside> (노션에서 옮긴 콜아웃) → note 콜아웃. 노션은 아이콘을 첫 문단에 혼자 두므로 그건 제목으로
+  private aside(nodes: M.RootContent[]): Block {
+    const children = this.blocks(nodes)
+    const head = children[0]
+    const icon = head?.type === 'paragraph' && EMOJI_ONLY.test(inlinesToText(head.inlines))
+    return { type: 'callout', kind: 'note', title: icon ? head.inlines : [], fold: 'none', children: icon ? children.slice(1) : children }
   }
 
   private block(node: M.RootContent): Block[] {
@@ -144,8 +162,12 @@ class Converter {
       case 'thematicBreak':
         return [{ type: 'hr' }]
       case 'html': {
-        const text = htmlText(node.value)
-        return text.trim() ? [{ type: 'paragraph', inlines: [{ text }] }] : []
+        const inner = ASIDE_WHOLE.exec(node.value)?.[1] // 빈 줄 없이 한 덩어리 — 옵시디언처럼 안쪽 마크다운은 안 본다
+        const text = this.html(inner ?? node.value).trim()
+        if (inner !== undefined) {
+          return [{ type: 'callout', kind: 'note', title: [], fold: 'none', children: text ? [{ type: 'paragraph', inlines: [{ text }] }] : [] }]
+        }
+        return text ? [{ type: 'paragraph', inlines: [{ text }] }] : []
       }
       case 'definition':
         return [] // [이름]: url — 옵시디언에서도 안 보인다
@@ -265,8 +287,12 @@ class Converter {
   }
 
   // --- 인라인 ---
-  private pieces(nodes: M.PhrasingContent[], fmt: Fmt = {}, inLink = false): Piece[] {
+  private pieces(nodes: M.PhrasingContent[], base: Fmt = {}, inLink = false): Piece[] {
     const out: Piece[] = []
+    // <font>는 여는 태그·닫는 태그가 따로따로 온다 → 연 자리의 서식을 쌓아 두고 닫을 때 되돌린다.
+    // 안 닫으면 이 묶음(문단·굵게 …) 끝까지, 짝 없는 </font>는 무시 — 브라우저와 같다
+    let fmt = base
+    const opened: Fmt[] = []
     for (const node of nodes) {
       switch (node.type) {
         case 'text':
@@ -304,7 +330,18 @@ class Converter {
           break
         }
         case 'html': {
-          const text = htmlText(node.value)
+          const font = FONT_OPEN.exec(node.value)
+          if (font) {
+            opened.push(fmt)
+            const color = fontColor(font[1])
+            if (color) fmt = { ...fmt, color }
+            break
+          }
+          if (FONT_CLOSE.test(node.value)) {
+            fmt = opened.pop() ?? fmt
+            break
+          }
+          const text = this.html(node.value)
           if (text) out.push(text.trim() ? { kind: 'text', text, fmt, opaque: true } : { kind: 'text', text, fmt })
           break
         }
@@ -525,6 +562,13 @@ class Converter {
     return out
   }
 
+  // 생 HTML은 렌더하지 않고 글자로 — 받는 태그(<font color> · <aside> · <br>)가 아니면 경고로 알린다
+  private html(value: string): string {
+    const text = htmlText(value)
+    for (const m of text.matchAll(/<([a-z][a-z0-9-]*)(?=[\s/>])/gi)) this.warn(`HTML 태그는 글자 그대로: <${m[1].toLowerCase()}>`)
+    return text
+  }
+
   // 원문 조각 (unsupported용). 인용·리스트 안이면 둘째 줄부터 앞의 '>'·들여쓰기를 뗀다
   private raw(node: M.Nodes): string {
     const start = node.position?.start.offset
@@ -566,6 +610,36 @@ function leaksPercent(tree: M.Root): boolean {
     }
   })
   return leak
+}
+
+const FONT_OPEN = /^<font((?:\s[^>]*)?)>$/i
+const FONT_CLOSE = /^<\/font\s*>$/i
+
+// <font …>의 color — #hex와 영문 색 이름만. 그 밖(rgb()·var() 같은 것)은 색 없이 글자만
+function fontColor(attrs: string): string | null {
+  const m = /\scolor\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(attrs)
+  const value = (m?.[1] ?? m?.[2] ?? m?.[3] ?? '').trim().toLowerCase()
+  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{6})|[a-z]+)$/.test(value) ? value : null
+}
+
+const ASIDE_OPEN = /^<aside(?:\s[^>]*)?>\s*$/i
+const ASIDE_CLOSE = /^<\/aside\s*>\s*$/i
+const ASIDE_WHOLE = /^<aside(?:\s[^>]*)?>([\s\S]*)<\/aside\s*>\s*$/i
+const EMOJI_ONLY = /^\p{Extended_Pictographic}[\p{Emoji_Modifier}\u200d\ufe0f\p{Extended_Pictographic}]*$/u
+
+// 빈 줄로 떨어진 <aside>와 </aside>는 HTML 블록 두 개로 온다 — i가 여는 쪽이면 짝이 되는 닫는 쪽 자리, 아니면(짝이 없어도) null
+function asideEnd(nodes: M.RootContent[], i: number): number | null {
+  const tag = (k: number, re: RegExp) => {
+    const n = nodes[k]
+    return n.type === 'html' && re.test(n.value)
+  }
+  if (!tag(i, ASIDE_OPEN)) return null
+  let depth = 0
+  for (let k = i; k < nodes.length; k++) {
+    if (tag(k, ASIDE_OPEN)) depth++
+    else if (tag(k, ASIDE_CLOSE) && --depth === 0) return k
+  }
+  return null
 }
 
 // 생 HTML은 렌더하지 않고 글자로. <br>만 줄바꿈, <!-- -->는 옵시디언에서도 안 보이므로 지운다
@@ -611,7 +685,7 @@ const keyCache = new WeakMap<Fmt, string>()
 function fmtKey(fmt: Fmt): string {
   let key = keyCache.get(fmt)
   if (key === undefined) {
-    key = JSON.stringify([fmt.bold, fmt.italic, fmt.code, fmt.strike, fmt.highlight, fmt.link])
+    key = JSON.stringify([fmt.bold, fmt.italic, fmt.code, fmt.strike, fmt.highlight, fmt.color, fmt.link])
     keyCache.set(fmt, key)
   }
   return key
@@ -625,6 +699,7 @@ function toInline(text: string, fmt: Fmt): Inline {
   if (fmt.code) inline.code = true
   if (fmt.strike) inline.strike = true
   if (fmt.highlight) inline.highlight = true
+  if (fmt.color) inline.color = fmt.color
   if (fmt.link) inline.link = fmt.link
   return inline
 }

@@ -1,4 +1,4 @@
-import type { Edge, GraphIndex, Relation } from '@dumpster/schema'
+import type { Doc, Edge, GraphIndex, Relation } from '@dumpster/schema'
 
 // 글 끝 목록 · 트리 ↙/↗ · 이전/다음 카드가 쓰는 그래프 계산 (design.md §3) — 순수 함수, 화면 없이 테스트한다.
 // prev는 트리 뼈대라 '가리키는 글'에 안 넣는다. branch는 옛 스키마 호환 → see_also와 같이 '함께 볼 글'
@@ -78,6 +78,29 @@ export function descendants(ix: GraphIndex, id: string): string[] {
     for (const d of ix.nextOf.get(x) ?? []) queue.push(d.id)
   }
   return result
+}
+
+// 갈래 끝 글(다음 글 없음) 뒤에 읽을 글 = 트리의 바로 다음 줄 (j와 같다. 단 접은 갈래도 센다).
+// 가장 가까운 분기점부터 위로 올라가며 남은 갈래, 곁가지를 다 읽었으면 본줄기. 다음 줄이 새 덩어리의 시작이면 없음
+export interface NextBranch {
+  doc: Doc
+  fork: Doc // doc이 갈라진 분기점
+  trunk: boolean // 본줄기로 돌아감
+}
+export function nextBranch(ix: GraphIndex, id: string): NextBranch | null {
+  const cid = ix.docsById.get(id)?.collectionId
+  if (!cid || ix.nextOf.get(id)?.length) return null
+  const tree = ix.tree(cid)
+  for (const rows of [tree.rows, tree.orphans]) {
+    const i = rows.findIndex((r) => r.docId === id)
+    if (i < 0) continue
+    const next = rows[i + 1]
+    if (!next || next.root) return null
+    const doc = ix.docsById.get(next.docId)
+    const fork = ix.docsById.get(ix.prevOf.get(next.docId) ?? '')
+    return doc && fork ? { doc, fork, trunk: !ix.sides(fork.id).includes(doc.id) } : null
+  }
+  return null
 }
 
 // 갈래 카드에 적는 요약: 이 갈래의 글 수 · 그 안의 분기점 수 · 다른 컬렉션으로 넘어가는 곳

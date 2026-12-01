@@ -35,6 +35,21 @@ describe('BlockRenderer', () => {
     expect(out).toContain('&lt;div class=&quot;bg-red-500&quot;&gt;')
   })
 
+  it('글자색은 --ink 하나로 (굵은 글자도 그 색), 링크·코드는 제 색', () => {
+    const out = html([
+      {
+        type: 'paragraph',
+        inlines: [
+          { text: '빨강', bold: true, color: '#c00000' },
+          { text: '코드', code: true, color: 'red' },
+          { text: '밖', color: 'red', link: { kind: 'url', href: 'https://example.com' } },
+        ],
+      },
+    ])
+    expect(out).toMatch(/<span class="[^"]*" style="--ink:#c00000"><strong class="font-semibold">빨강<\/strong><\/span>/)
+    expect(out.match(/--ink:/g)).toHaveLength(1)
+  })
+
   it('heading은 진짜 h태그 + id, url 링크는 새 탭, javascript: 주소는 링크로 안 만든다', () => {
     const out = html([
       { type: 'heading', level: 3, anchor: '네트워크', inlines: [{ text: '네트워크' }] },

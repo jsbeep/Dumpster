@@ -1,3 +1,4 @@
+import type { GraphIndex } from '@dumpster/schema'
 import type { Route } from './route'
 
 // 칸 상태와 리듀서 (design.md §3 "칸") — 순수 함수. 화면·기록(pushState)·스크롤은 이 결과를 보고 따로 한다.
@@ -49,6 +50,20 @@ export const shownDocs = (v: View): string[] => [v.main, activeOf(v)].filter((x)
 export function freshDocs(before: View, after: View): string[] {
   const had = new Set([before.main, ...before.tabs])
   return shownDocs(after).filter((id) => !had.has(id))
+}
+
+// 이 동작에서 스크롤 기억을 지울 글 (12-01)
+//   처음 여는 글은 맨 위부터. 단 분기점은 이전/다음·브레드크럼(step)으로 돌아오면 읽던 자리로 — 갈래를 읽고 와서 다음 갈래를 고른다
+//   목록에서 고르기(사이드바·j/k·첫 화면 — open)와 첫 화면으로 가기는 새로 읽기 → 칸에 없는 분기점의 자리도 지운다.
+//   칸에 남은 글(흐름 글·탭)은 안 건드린다 — 통째로 비우면 열어 둔 탭의 자리까지 잃는다
+// 분기점 수만큼만 남으니(12-01 사이트 전체 12개) 개수 제한은 없다
+export function staleDocs(ix: GraphIndex, before: View, action: Action, after: View): string[] {
+  const fresh = freshDocs(before, after)
+  const isFork = (id: string) => (ix.nextOf.get(id)?.length ?? 0) > 1
+  if (action.type === 'step') return fresh.filter((id) => !isFork(id))
+  if (action.type !== 'open' && action.type !== 'home') return fresh
+  const here = new Set([after.main, ...after.tabs])
+  return [...fresh, ...[...ix.nextOf.keys()].filter((id) => isFork(id) && !here.has(id))]
 }
 
 export function reduce(view: View, action: Action): Result {

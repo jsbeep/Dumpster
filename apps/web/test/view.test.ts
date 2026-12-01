@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // 시나리오 표에 적힌 링크·이전/다음 글이 데이터에 정말 있는지도 같이 본다
 import { buildGraph } from '../../builder/src/build'
 import { hashOf, parseHash } from '../src/core/route'
-import { HOME, activeOf, freshDocs, isView, reduce, routeOf, shownDocs, viewOfRoute, type Action, type Result, type View } from '../src/core/view'
+import { HOME, activeOf, freshDocs, isView, reduce, routeOf, shownDocs, staleDocs, viewOfRoute, type Action, type Result, type View } from '../src/core/view'
 
 const vaultDir = fileURLToPath(new URL('../../../fixtures/vault', import.meta.url))
 const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00' }
@@ -306,6 +306,30 @@ describe('스크롤 기억: 처음 여는 글', () => {
   })
   it('j/k(scan)도 새 글이면 처음부터', () => {
     expect(fresh(view('OS 설치'), { type: 'open', id: id('고정 IP 설정'), scan: true })).toEqual(['고정 IP 설정'])
+  })
+})
+
+describe('스크롤 기억: 분기점은 돌아오면 읽던 자리로', () => {
+  const stale = (v: View, a: Action) => staleDocs(index, v, a, reduce(v, a).view).map(title)
+  const FORKS = ['도커 설치', '컨테이너 뭐 올리지', 'Jellyfin 올리기', 'k3s 도전기']
+
+  it('이전/다음·브레드크럼으로 분기점에 가면 안 지운다 (연관 칸에서도), 분기점이 아니면 지운다', () => {
+    expect(stale(view('회고 - 도커 쓸만한가'), { type: 'step', slot: 'main', id: id('도커 설치') })).toEqual([])
+    expect(stale(view('OS 설치', ['포트포워딩 삽질']), { type: 'step', slot: 'rel', id: id('도커 설치') })).toEqual([])
+    expect(stale(view('도커 설치'), { type: 'step', slot: 'main', id: id('고정 IP 설정') })).toEqual(['고정 IP 설정'])
+  })
+  it('사이드바·j/k·첫 화면으로 가면 칸에 없는 분기점 자리를 전부 지운다 — 열어 둔 탭은 남긴다', () => {
+    for (const scan of [false, true]) {
+      expect(stale(view('도커 설치'), { type: 'open', id: id('OS 설치'), scan }).sort()).toEqual(['OS 설치', ...FORKS].sort())
+    }
+    expect(stale(view('OS 설치', ['도커 설치']), { type: 'open', id: id('고정 IP 설정') })).not.toContain('도커 설치')
+    expect(stale(view('도커 설치'), { type: 'home' }).sort()).toEqual([...FORKS].sort())
+  })
+  it('사이드바에서 분기점을 고르면 맨 위부터', () => {
+    expect(stale(view('OS 설치'), { type: 'open', id: id('도커 설치') })).toContain('도커 설치')
+  })
+  it('본문 링크로 여는 건 예전처럼 새 글만 지운다', () => {
+    expect(stale(view('OS 설치'), { type: 'link', id: id('도커 설치') })).toEqual(['도커 설치'])
   })
 })
 

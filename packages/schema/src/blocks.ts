@@ -12,6 +12,7 @@ export interface Inline {
   code?: true
   strike?: true
   highlight?: true
+  color?: string // <font color> — '#c00000' 또는 색 이름(영문 글자만). 파서가 이 모양만 넘긴다
   link?: InlineLink
 }
 

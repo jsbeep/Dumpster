@@ -9,7 +9,7 @@ import { DocLink } from '../ui/DocLink'
 
 // 글 끝 연결 목록 — 어느 칸에서 눌러도 연관 칸 새 탭. 없는 글(비공개 포함)은 원문 이름만 회색으로
 // '이 글을 가리키는 글'은 열린 글에서 이 글을 가리키는 블록까지 스크롤 + 잠깐 칠함 (useScroll useLanding · linkTo)
-// 묶음 헤딩 id(links-in/out/sa-{slot})는 본문 위 ↙↗ 개수 버튼이 스크롤해 오는 자리
+// 묶음 헤딩 id(links-in/out/sa-{slot})는 본문 위 ↙↗·함께 볼 글 개수 버튼이 스크롤해 오는 자리
 
 const rr = {
   row: 'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5',
