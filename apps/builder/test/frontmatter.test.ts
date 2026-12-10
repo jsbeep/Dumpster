@@ -51,6 +51,7 @@ describe('normalizeMeta', () => {
       oid: null,
       draft: false,
       branchTag: false,
+      moved: false,
       kind: 'doc',
       prev: null,
       branch: [],
@@ -98,8 +99,14 @@ describe('normalizeMeta', () => {
     const warnings: string[] = []
     const meta = normalizeMeta({ tags: ['_branch', '설계', '_brnach'] }, (w) => warnings.push(w))
     expect(meta).toMatchObject({ branchTag: true, draft: false, tags: ['설계'] })
-    expect(warnings).toEqual(["모르는 시스템 태그 '_brnach' → 무시 (_draft · _branch)"])
+    expect(warnings).toEqual(["모르는 시스템 태그 '_brnach' → 무시 (_draft · _branch · _이사)"])
     expect(normalizeMeta({ tags: 'a, _branch' }, () => {}).branchTag).toBe(true)
+  })
+
+  it('태그 이사(공개 태그로 남음) · _이사(숨김) → 이사 글', () => {
+    expect(normalizeMeta({ tags: ['이사', '몽고'] }, () => {})).toMatchObject({ moved: true, tags: ['이사', '몽고'] })
+    expect(normalizeMeta({ tags: ['_이사', '몽고'] }, () => {})).toMatchObject({ moved: true, tags: ['몽고'] })
+    expect(normalizeMeta({ tags: ['이사함'] }, () => {}).moved).toBe(false)
   })
 
   it('prev가 여러 개면 첫 번째 + 경고, 모르는 type은 doc + 경고', () => {

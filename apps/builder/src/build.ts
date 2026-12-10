@@ -91,7 +91,7 @@ export function buildGraph(opts: BuildOptions): BuildResult {
     let createdAt = meta.createdAt
     if (!createdAt) {
       createdAt = fileDates?.created ?? note.mtime
-      warn(`createdAt 없음 → ${fileDates ? 'git 첫 커밋' : '파일 수정 시각'} 사용`)
+      warn(`createdAt 없음 → ${fileDates ? 'git 첫 커밋' : '파일 수정 시각'} 사용${meta.moved ? ' — 이사 글이라 원래 쓴 날을 적어야 옮긴 날로 안 들어감' : ''}`)
     }
 
     if (meta.draft) {
@@ -120,8 +120,10 @@ export function buildGraph(opts: BuildOptions): BuildResult {
         ...(meta.branchTag ? { branch: true as const } : {}),
         description: meta.description,
         createdAt,
-        updatedAt: dirty.has(note.relPath) || !fileDates ? note.mtime : fileDates.updated,
-        edits: [...edits].sort(),
+        // 이사 글(태그 '이사'·'_이사')은 git 날짜를 안 쓴다 — 옮겨 온 커밋(obsidian-git이 여러 번에 나눠 해도)이
+        // '고친 날'이 돼서 최근 목록·잔디에 몰리지 않게. 고친 날 = 쓴 날. 옮긴 뒤 진짜로 고쳐서 최근에 띄우려면 태그를 뺀다
+        updatedAt: meta.moved ? createdAt : dirty.has(note.relPath) || !fileDates ? note.mtime : fileDates.updated,
+        edits: meta.moved ? [] : [...edits].sort(),
         blocks: [],
         sections: [],
       },

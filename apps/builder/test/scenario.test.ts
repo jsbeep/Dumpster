@@ -108,6 +108,18 @@ describe('빌드 간 시나리오', () => {
     expect(doc(build().graph, 'C')?.edits).toEqual(['2026-11-10', '2026-11-30'])
   })
 
+  it('2-2. 이사 글(태그 이사·_이사): 옮겨 온 커밋·그 뒤 커밋 모두 날짜에 안 씀 — 고친 날 = 쓴 날', () => {
+    write('A', { tags: ['이사'], createdAt: '2024-03-02T09:00' })
+    write('B', { tags: ['_이사'], createdAt: '2024-05-01T09:00' })
+    commit() // 11-11
+    write('A', { tags: ['이사'], createdAt: '2024-03-02T09:00' }, '처음 — 옮긴 뒤 손봄')
+    commit() // 11-12
+    const g = build().graph
+    expect(doc(g, 'A')).toMatchObject({ createdAt: '2024-03-02T09:00:00+09:00', updatedAt: '2024-03-02T09:00:00+09:00', edits: [] })
+    expect(doc(g, 'B')).toMatchObject({ updatedAt: '2024-05-01T09:00:00+09:00', edits: [], tags: [] })
+    expect(doc(g, 'C')?.updatedAt).toBe('2026-11-10T12:00:00+09:00') // 태그 없는 글은 그대로 git
+  })
+
   it('3. 커밋 전 수정: git 날짜는 낡았으니 updatedAt = 파일 수정 시각', () => {
     write('C', {}, '끝 — 아직 커밋 안 함')
     const mtime = new Date('2026-11-30T03:00:00Z') // KST 12:00

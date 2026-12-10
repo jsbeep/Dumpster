@@ -30,6 +30,7 @@ export interface DocMeta {
   oid: string | null // 소문자. 없거나 형식이 이상하면 null (빌더가 임시 ID를 씀)
   draft: boolean // 태그 '_draft' → 비공개와 똑같이 취급 (옛 'draft'도 경고와 함께 숨김)
   branchTag: boolean // 태그 '_branch' → 트리에서 곁가지 (한 칸 들여씀, 본줄기는 태그 없는 갈래)
+  moved: boolean // 태그 '이사'(태그 탭에도 보임) 또는 '_이사'(숨김) → 노션 등에서 옮겨 온 글. 날짜는 createdAt 하나로 (build.ts, 12-11)
   kind: DocKind
   prev: string | null // [[ ]] 안의 대상 이름
   branch: string[]
@@ -77,7 +78,7 @@ function normalizeOid(value: unknown, warn: (msg: string) => void): string | nul
 }
 
 // 유출 검사(leak.ts)는 일부러 따로 판정한다 — draft 태그 이름을 바꾸면 거기도
-export const SYSTEM_TAGS = ['_draft', '_branch']
+export const SYSTEM_TAGS = ['_draft', '_branch', '_이사']
 
 export function normalizeMeta(data: Record<string, unknown> | null, warn: (msg: string) => void): DocMeta {
   const d = data ?? {}
@@ -121,6 +122,7 @@ export function normalizeMeta(data: Record<string, unknown> | null, warn: (msg: 
     oid: normalizeOid(d.oid, warn),
     draft: system.has('_draft') || legacyDraft,
     branchTag: system.has('_branch'),
+    moved: system.has('_이사') || tags.includes('이사'),
     kind,
     prev: prevs[0] ?? null,
     branch: links('branch'),
