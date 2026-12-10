@@ -53,8 +53,10 @@ export function createStore(graph: Graph): Store {
   }
 }
 
+// cache 'no-cache': GitHub Pages는 모든 파일에 max-age=600을 붙인다. 주소가 늘 같은 graph.json은 그냥 F5로는
+// 10분 동안 옛 사본이 나왔다(Ctrl+F5만 됨, 12-11) → 매번 ETag로 물어본다. 안 바뀌었으면 304라 거의 공짜
 export async function loadStore(url = 'graph.json', fetchImpl: typeof fetch = fetch): Promise<Store> {
-  const res = await fetchImpl(url)
+  const res = await fetchImpl(url, { cache: 'no-cache' })
   if (!res.ok) throw new Error(`${url}을 못 받았다 (${res.status}) — pnpm graph로 out/을 먼저 만든다`)
   const graph = (await res.json()) as Graph
   if (graph.schemaVersion !== SCHEMA_VERSION) {

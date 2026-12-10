@@ -70,6 +70,15 @@ describe('graph.json 받기', () => {
     const store = await loadStore('graph.json', fakeFetch(graph([doc(OID, 'OS 설치', '2026-11-02T10:00:00+09:00')])))
     expect(store.index.docsById.get(OID)?.title).toBe('OS 설치')
   })
+  it('브라우저 캐시를 그냥 쓰지 않고 매번 물어본다 (Pages max-age=600)', async () => {
+    let init: RequestInit | undefined
+    const spy = (async (_url: string, i?: RequestInit) => {
+      init = i
+      return new Response(JSON.stringify(graph([])))
+    }) as typeof fetch
+    await loadStore('graph.json', spy)
+    expect(init?.cache).toBe('no-cache')
+  })
 })
 
 describe('주소', () => {

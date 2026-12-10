@@ -1,6 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    // DOM: 테스트가 불러오는 src/는 브라우저 코드 — Node(undici) fetch 타입엔 cache 같은 브라우저 옵션이 없다 (12-11)
+    "lib": ["ES2022", "DOM"],
     "types": ["node"]
   },
   // test/는 Node에서 돈다 — 시나리오 테스트가 빌더(Node 전용)로 짜가 볼트 그래프를 만든다

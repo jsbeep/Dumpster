@@ -4,13 +4,18 @@ import type { Collection, GraphIndex } from '@dumpster/schema'
 // 부모 = path가 가장 길게 겹치는 공개 상위 폴더 (중간 폴더가 비공개면 그 위로 붙는다)
 //   사이드바: 부모를 접으면 하위도 같이 숨는다 · 개수 = 자기 글 + 하위 컬렉션 글 전부
 //   첫 화면: 최상위 컬렉션만
+//   순서: 최근에 고친 글이 있는 컬렉션 먼저 (자기 글 + 하위 컬렉션 글 중 가장 늦은 updatedAt, 12-11) — 같으면 graph 순서.
+//         updatedAt은 git 마지막 커밋이라 오타 하나 고쳐도 위로 온다. 컬렉션 안 글 순서(트리)는 그대로
 
 export interface CollectionTreeInfo {
-  top: Collection[] // 부모 없는 컬렉션 (graph 순서)
-  kids: Map<string, Collection[]> // 부모 ID → 바로 아래 컬렉션 (graph 순서)
+  top: Collection[] // 부모 없는 컬렉션 (최근 고친 순)
+  kids: Map<string, Collection[]> // 부모 ID → 바로 아래 컬렉션 (최근 고친 순)
   parent: Map<string, string> // 컬렉션 ID → 부모 ID (최상위는 없음)
   total: Map<string, number> // 자기 글 + 하위 컬렉션 글 전부
+  latest: Map<string, number> // 자기 글 + 하위 컬렉션 글 중 가장 늦은 updatedAt (ms, 글이 없으면 0)
 }
+
+const time = (iso: string) => Date.parse(iso) || 0
 
 const cache = new WeakMap<GraphIndex, CollectionTreeInfo>()
 
@@ -40,7 +45,22 @@ export function collectionTree(ix: GraphIndex): CollectionTreeInfo {
     return n
   }
   cols.forEach(count)
-  info = { top, kids, parent, total }
+  const latest = new Map<string, number>()
+  const last = (c: Collection): number => {
+    const known = latest.get(c.id)
+    if (known !== undefined) return known
+    let t = 0
+    for (const d of ix.docsByCollection.get(c.id) ?? []) t = Math.max(t, time(d.updatedAt))
+    for (const k of kids.get(c.id) ?? []) t = Math.max(t, last(k))
+    latest.set(c.id, t)
+    return t
+  }
+  cols.forEach(last)
+  // sort는 안정 정렬 — 같은 시각이면 graph 순서(ID순) 그대로
+  const newest = (a: Collection, b: Collection) => (latest.get(b.id) ?? 0) - (latest.get(a.id) ?? 0)
+  top.sort(newest)
+  for (const list of kids.values()) list.sort(newest)
+  info = { top, kids, parent, total, latest }
   cache.set(ix, info)
   return info
 }

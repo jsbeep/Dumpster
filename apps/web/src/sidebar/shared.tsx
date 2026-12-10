@@ -52,14 +52,15 @@ export function ThemeToggle({ size }: { size: 'lg' | 'xl' }) {
 
 // 사이트 주인 링크 — 전체 단계 맨 아래 (ui/site links)
 // 폰 서랍은 상자가 화면 끝에서 12px 떠 있어(frame.drawer) 그 12px이 곧 아래 여백 → 위만 12px. 버튼(40px)은 위아래 8px씩 겹쳐 줄을 낮춘다
+// PC도 폰과 같은 40px 네모 (32px·아이콘 16px은 작았다, 12-11) — 아이콘은 PC 20px · 폰은 그대로 19px (IconButton xxl)
 export function SiteLinks() {
   return (
     <div className="mx-3 flex shrink-0 items-center gap-1 border-t border-line py-1 max-[720px]:pb-0 max-[720px]:pt-3 max-[720px]:[&>a]:-my-2" data-site-links>
-      <IconLink href={SITE.links.github} label="GitHub" size="lg" tone="side">
-        <Github size={16} aria-hidden />
+      <IconLink href={SITE.links.github} label="GitHub" size="xxl" tone="side">
+        <Github size={20} aria-hidden />
       </IconLink>
-      <IconLink href={SITE.links.linkedin} label="LinkedIn" size="lg" tone="side">
-        <Linkedin size={16} aria-hidden />
+      <IconLink href={SITE.links.linkedin} label="LinkedIn" size="xxl" tone="side">
+        <Linkedin size={20} aria-hidden />
       </IconLink>
     </div>
   )
