@@ -1,7 +1,7 @@
 import type { Doc, GraphIndex } from '@dumpster/schema'
 import { ymd } from '../ui/format'
 
-// 첫 화면 꾸미기 (12-11) — 숫자 띠 · 쓴 날 잔디 · 최근 글 타임라인 · 아무 글 꺼내기. 화면 없이 계산만 (test/home.test.ts)
+// 첫 화면 꾸미기 (12-11) — 숫자 띠 · 잔디 · 최근 글 타임라인 · 아무 글 꺼내기. 화면 없이 계산만 (test/home.test.ts)
 // 날짜는 글쓴이 벽시계 글자 그대로 자른다(ui/format과 같음 — 보는 사람 시간대로 안 바꿈)
 
 const DAY = 86_400_000
@@ -30,28 +30,38 @@ export function siteStats(ix: GraphIndex): SiteStats {
   return { docs: docs.length, collections: collections.length, since: first.slice(0, 7).replace('-', '.'), lastUpdated: last }
 }
 
-// ---- 쓴 날 잔디 ----
+// ---- 잔디 (쓰고 고친 날) ----
 // 열 = 주(일요일 시작), 맨 오른쪽 열이 이번 주. 오늘 뒤 칸은 null. 단계 0~4 (0편 · 1 · 2 · 3~4 · 5+)
+// 하루 칸 = 그날 손댄 글 수 — 새 글(쓴 날) + 고친 글(git이 건드린 날, 그날 쓴 글이면 새 글로만 센다).
+// 볼트를 한꺼번에 고친 날(기호 바꾸기 등)은 그날 하나만 진해진다. edits가 없는 옛 graph.json이면 마지막 고친 날 하나
 export interface GrassDay {
   date: string
-  count: number
+  created: number
+  edited: number
   level: 0 | 1 | 2 | 3 | 4
 }
 export interface Grass {
   weeks: (GrassDay | null)[][]
   months: (number | null)[] // 열마다 — 달이 바뀐 첫 주에만 그 달(1~12)
-  total: number // 칸 안에 든 글
+  created: number // 칸 안에 든 새 글
+  edited: number // 칸 안에 든 고친 글 (하루 한 글 = 1)
 }
 
 const levelOf = (n: number): GrassDay['level'] => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4)
 
-export function grass(docs: Pick<Doc, 'createdAt'>[], today: string, weeks = 53): Grass {
-  const per = new Map<string, number>()
-  for (const d of docs) per.set(ymd(d.createdAt), (per.get(ymd(d.createdAt)) ?? 0) + 1)
+export function grass(docs: Pick<Doc, 'createdAt' | 'updatedAt' | 'edits'>[], today: string, weeks = 53): Grass {
+  const made = new Map<string, number>()
+  const fixed = new Map<string, number>()
+  const add = (m: Map<string, number>, day: string) => m.set(day, (m.get(day) ?? 0) + 1)
+  for (const d of docs) {
+    const born = ymd(d.createdAt)
+    add(made, born)
+    for (const day of new Set(d.edits ?? [ymd(d.updatedAt)])) if (day !== born) add(fixed, day)
+  }
   const end = toDay(today)
   const weekday = new Date(end).getUTCDay()
   const start = end - (weekday + (weeks - 1) * 7) * DAY // 첫 열의 일요일
-  const out: Grass = { weeks: [], months: [], total: 0 }
+  const out: Grass = { weeks: [], months: [], created: 0, edited: 0 }
   let prevMonth = -1
   for (let w = 0; w < weeks; w++) {
     const col: (GrassDay | null)[] = []
@@ -62,9 +72,11 @@ export function grass(docs: Pick<Doc, 'createdAt'>[], today: string, weeks = 53)
         continue
       }
       const date = fromDay(t)
-      const count = per.get(date) ?? 0
-      out.total += count
-      col.push({ date, count, level: levelOf(count) })
+      const created = made.get(date) ?? 0
+      const edited = fixed.get(date) ?? 0
+      out.created += created
+      out.edited += edited
+      col.push({ date, created, edited, level: levelOf(created + edited) })
     }
     // 달 이름은 그 주 일요일 기준. 첫 열은 달 중간이어도 적지 않는다(잘린 달 이름이 왼쪽 끝에 붙어 보여서)
     const month = new Date(start + w * 7 * DAY).getUTCMonth() + 1

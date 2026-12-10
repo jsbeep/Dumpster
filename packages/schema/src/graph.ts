@@ -38,6 +38,7 @@ export interface Doc {
   description: string | null
   createdAt: string // ISO +09:00. frontmatter → git 첫 커밋 → 파일 mtime 순으로 채움
   updatedAt: string // ISO. git 마지막 커밋 → mtime
+  edits?: string[] // 고친 날 (KST 'YYYY-MM-DD', 오름차순) — git 커밋이 건드린 날 + 커밋 안 한 수정은 mtime 날. 첫 화면 잔디 (12-11, 옛 graph.json엔 없다 → 스키마 버전 그대로)
   blocks: Block[] // P2(마크다운 파서) 전까지 빈 배열
   sections: TextSection[] // 검색용 평문 — 헤딩마다 한 조각 (blocksToSections). 글마다 나눌 때 search.json으로 옮길 몫
 }

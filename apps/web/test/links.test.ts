@@ -7,7 +7,7 @@ import { searchDocs } from '../src/core/search'
 
 // 글 끝 목록·트리 ↙/↗·갈래 카드 계산 — 짜가 볼트 그래프 그대로
 const vaultDir = fileURLToPath(new URL('../../../fixtures/vault', import.meta.url))
-const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00' }
+const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00', days: new Set(['2026-11-24']) }
 const { graph } = buildGraph({
   vaultDir,
   publicFolders: ['홈서버 구축기', '홈서버 구축기/시즌2', '블록 견본'],

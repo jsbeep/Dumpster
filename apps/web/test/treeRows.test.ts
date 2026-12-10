@@ -8,7 +8,7 @@ import type { View } from '../src/core/view'
 
 // 트리 보이는 행 · j/k (P4.3) — 짜가 볼트 그래프 그대로. 기대값은 ix.tree 순서에서 끌어낸다 (행 모양에 안 묶이게)
 const vaultDir = fileURLToPath(new URL('../../../fixtures/vault', import.meta.url))
-const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00' }
+const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00', days: new Set(['2026-11-24']) }
 const { graph } = buildGraph({
   vaultDir,
   publicFolders: ['홈서버 구축기', '홈서버 구축기/시즌2', '블록 견본'],

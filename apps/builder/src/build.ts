@@ -85,6 +85,9 @@ export function buildGraph(opts: BuildOptions): BuildResult {
     const meta = normalizeMeta(split.data, warn)
 
     const fileDates = dates(note.relPath)
+    // 고친 날 = git 커밋이 이 파일을 건드린 날 + 커밋 안 한 수정이면 파일 수정 날 (첫 화면 잔디, 12-11)
+    const edits = new Set(fileDates?.days)
+    if (dirty.has(note.relPath) || !fileDates) edits.add(note.mtime.slice(0, 10))
     let createdAt = meta.createdAt
     if (!createdAt) {
       createdAt = fileDates?.created ?? note.mtime
@@ -118,6 +121,7 @@ export function buildGraph(opts: BuildOptions): BuildResult {
         description: meta.description,
         createdAt,
         updatedAt: dirty.has(note.relPath) || !fileDates ? note.mtime : fileDates.updated,
+        edits: [...edits].sort(),
         blocks: [],
         sections: [],
       },

@@ -4,6 +4,7 @@ import { toKstIso } from './dates'
 export interface FileDates {
   created: string // 그 파일이 처음 들어간 커밋 (ISO +09:00)
   updated: string // 마지막으로 바뀐 커밋
+  days: Set<string> // 이 파일을 건드린 커밋의 날짜 (KST YYYY-MM-DD) — 첫 화면 잔디 (12-11)
 }
 
 export interface GitInfo {
@@ -57,12 +58,15 @@ export function readGitInfo(vaultDir: string): GitInfo {
     const ms = Date.parse(dateLine?.trim() ?? '')
     if (Number.isNaN(ms)) continue
     const iso = toKstIso(ms)
+    const day = iso.slice(0, 10)
     for (const file of files) {
       if (!file || !file.startsWith(prefix)) continue
       const rel = file.slice(prefix.length).normalize('NFC')
       const known = dates.get(rel)
-      if (known) known.created = iso
-      else dates.set(rel, { created: iso, updated: iso })
+      if (known) {
+        known.created = iso
+        known.days.add(day)
+      } else dates.set(rel, { created: iso, updated: iso, days: new Set([day]) })
     }
   }
   return { commit, dates, dirty }

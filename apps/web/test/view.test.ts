@@ -9,7 +9,7 @@ import { hashOf, parseHash } from '../src/core/route'
 import { HOME, activeOf, freshDocs, isView, reduce, routeOf, shownDocs, staleDocs, viewOfRoute, type Action, type Result, type View } from '../src/core/view'
 
 const vaultDir = fileURLToPath(new URL('../../../fixtures/vault', import.meta.url))
-const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00' }
+const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00', days: new Set(['2026-11-24']) }
 const { graph } = buildGraph({
   vaultDir,
   publicFolders: ['홈서버 구축기', '홈서버 구축기/시즌2', '블록 견본'],

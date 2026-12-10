@@ -10,7 +10,7 @@ import { buildGraph } from '../src/build'
 // 본문 → 블록 볼트 통합 테스트 (fixtures/vault/블록 견본 + 홈서버 구축기 본문 링크).
 // 파서 단독 정답은 packages/markdown/test/golden/*.json
 const vaultDir = fileURLToPath(new URL('../../../fixtures/vault', import.meta.url))
-const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00' }
+const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00', days: new Set(['2026-11-24']) }
 const build = (publicFolders: string[], dir = vaultDir) =>
   buildGraph({ vaultDir: dir, publicFolders, dates: () => FIXED, vaultCommit: null, now: () => new Date(0) })
 

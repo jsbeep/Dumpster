@@ -8,7 +8,7 @@ import { buildGraph } from '../src/build'
 
 // 짜가 볼트(fixtures/vault) 정답 테스트. 기대 트리는 '홈서버 구축기/OT.홈서버 구축기.md'에 적어둔 것과 같다.
 const vaultDir = fileURLToPath(new URL('../../../fixtures/vault', import.meta.url))
-const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00' }
+const FIXED = { created: '2026-11-24T12:00:00+09:00', updated: '2026-11-24T12:00:00+09:00', days: new Set(['2026-11-24']) }
 const build = (publicFolders = ['홈서버 구축기', '홈서버 구축기/시즌2']) =>
   buildGraph({ vaultDir, publicFolders, dates: () => FIXED, vaultCommit: null, now: () => new Date(0) })
 

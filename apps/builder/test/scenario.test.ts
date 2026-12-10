@@ -91,6 +91,23 @@ describe('빌드 간 시나리오', () => {
     expect(doc(g2, 'A')?.updatedAt).toBe(date)
   })
 
+  it('2-1. 고친 날(edits) = 이 파일을 건드린 커밋 날짜들, 커밋 안 한 수정이면 파일 수정 날도', () => {
+    write('A', {}, '처음 — 고침')
+    commit() // 11-11
+    write('B', {}, '다음은 [[C]] — 고침')
+    commit() // 11-12 (A는 안 건드림)
+    write('A', {}, '처음 — 또 고침')
+    commit() // 11-13
+    const g = build().graph
+    expect(doc(g, 'A')?.edits).toEqual(['2026-11-10', '2026-11-11', '2026-11-13'])
+    expect(doc(g, 'B')?.edits).toEqual(['2026-11-10', '2026-11-12'])
+    expect(doc(g, 'C')?.edits).toEqual(['2026-11-10'])
+    write('C', {}, '끝 — 아직 커밋 안 함')
+    const mtime = new Date('2026-11-30T03:00:00Z') // KST 12:00
+    utimesSync(path('C'), mtime, mtime)
+    expect(doc(build().graph, 'C')?.edits).toEqual(['2026-11-10', '2026-11-30'])
+  })
+
   it('3. 커밋 전 수정: git 날짜는 낡았으니 updatedAt = 파일 수정 시각', () => {
     write('C', {}, '끝 — 아직 커밋 안 함')
     const mtime = new Date('2026-11-30T03:00:00Z') // KST 12:00
