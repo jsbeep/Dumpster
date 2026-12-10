@@ -12,22 +12,18 @@ const fromDay = (t: number) => new Date(t).toISOString().slice(0, 10)
 export const todayKst = (now = Date.now()) => fromDay(now + 9 * 3_600_000)
 
 // ---- 숫자 띠 ----
+// '○○부터'는 글 날짜가 아니라 사이트를 연 날(ui/site since) — 노션에서 옮겨 온 옛 글이 그 앞으로 끌어당겨서 (12-11)
 export interface SiteStats {
   docs: number
   collections: number
-  since: string // 첫 글을 쓴 달 'YYYY.MM'
   lastUpdated: string // 가장 늦게 고친 글의 updatedAt (ISO)
 }
 
 export function siteStats(ix: GraphIndex): SiteStats {
   const { docs, collections } = ix.graph
-  let first = ''
   let last = ''
-  for (const d of docs) {
-    if (!first || d.createdAt < first) first = d.createdAt
-    if (!last || Date.parse(d.updatedAt) > Date.parse(last)) last = d.updatedAt
-  }
-  return { docs: docs.length, collections: collections.length, since: first.slice(0, 7).replace('-', '.'), lastUpdated: last }
+  for (const d of docs) if (!last || Date.parse(d.updatedAt) > Date.parse(last)) last = d.updatedAt
+  return { docs: docs.length, collections: collections.length, lastUpdated: last }
 }
 
 // ---- 잔디 (쓰고 고친 날) ----

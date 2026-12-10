@@ -54,7 +54,7 @@ export const Home = forwardRef<HTMLElement, { ix: GraphIndex; z: number; phone: 
               컬렉션 <b className={cx(NUM, 'font-mono')}>{stats.collections}</b>
             </span>
             <span>
-              <b className={cx(NUM, 'font-mono')}>{stats.since}</b>부터
+              <b className={cx(NUM, 'font-mono')}>{SITE.since}</b>부터
             </span>
             {stats.lastUpdated && (
               <span data-tt={dateLong(stats.lastUpdated)} data-tt-tap>

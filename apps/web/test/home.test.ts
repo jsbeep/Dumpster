@@ -114,8 +114,8 @@ describe('숫자 띠', () => {
     docs: [doc('a', '2026-05-03T10:00:00+09:00', '2026-12-02T03:12:33+09:00'), doc('b', '2026-07-01T10:00:00+09:00', '2026-12-01T23:00:00Z')],
     edges: [],
   }
-  it('글 · 컬렉션 · 첫 글 달 · 가장 늦게 고친 때 (시간대 섞여도)', () => {
-    expect(siteStats(buildGraphIndex(graph))).toEqual({ docs: 2, collections: 1, since: '2026.05', lastUpdated: '2026-12-01T23:00:00Z' })
+  it('글 · 컬렉션 · 가장 늦게 고친 때 (시간대 섞여도)', () => {
+    expect(siteStats(buildGraphIndex(graph))).toEqual({ docs: 2, collections: 1, lastUpdated: '2026-12-01T23:00:00Z' })
   })
 })
 
