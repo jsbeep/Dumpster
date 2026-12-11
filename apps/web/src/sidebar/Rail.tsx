@@ -28,7 +28,7 @@ export function Rail({ tab, onExpand, onHide, onSearch, onTab }: { tab: SideTab;
       <div className={cx(railList, 'pb-3')}>
         <ThemeToggle size="xl" />
         <div className="my-1 h-px w-6 bg-line" />
-        <IconButton label="사이드바 숨기기" tip="사이드바 숨기기 — 왼쪽 끝에서 다시 꺼낸다" size="xl" tone="side" onClick={onHide}>
+        <IconButton label="사이드바 숨기기" tip="사이드바 숨기기" size="xl" tone="side" onClick={onHide}>
           <ChevronsLeft size={16} />
         </IconButton>
       </div>

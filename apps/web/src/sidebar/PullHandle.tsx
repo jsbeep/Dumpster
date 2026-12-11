@@ -26,7 +26,7 @@ export function PullHandle({ drag, onRestore }: { drag: Drag; onRestore: () => v
       type="button"
       className="fixed left-0 top-1/2 z-[95] flex h-28 w-6 -translate-y-1/2 touch-none items-center outline-none"
       aria-label="사이드바 꺼내기"
-      data-tt={drag.dragging ? undefined : '사이드바 꺼내기 — 끌어서 꺼내도 된다'}
+      data-tt={drag.dragging ? undefined : '사이드바 꺼내기'}
       onPointerDown={drag.start(0)}
       {...drag.handlers}
       onKeyDown={(e) => {
