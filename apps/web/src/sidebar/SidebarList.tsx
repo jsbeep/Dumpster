@@ -92,13 +92,14 @@ export function SidebarList(p: Props) {
   // preventScroll: 폰 서랍·떠 있는 목록은 밀려 들어오는 중이라, 그냥 focus하면 브라우저가 바깥 상자를 스크롤해 버린다
   useEffect(() => {
     if (!p.focusSearch) return
+    list.setSearchOn(true) // 탭으로 나가 있었으면 남겨 둔 검색으로
     searchRef.current?.focus({ preventScroll: true })
     searchRef.current?.select()
     p.onSearchFocused() // 한 번만 — 다음에 펼칠 땐 검색칸에 안 감
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.focusSearch])
   const { titleHits, bodyHits, wantBody, bodyWaiting } = useSearch(ix, p.store, list.query)
-  const searching = list.query.trim() !== ''
+  const searching = list.searchOn && list.query.trim() !== ''
   const marks = useMemo(() => linkMarks(ix, p.focusDoc), [ix, p.focusDoc])
   const colls = collectionTree(ix)
   const count = (cid: string) => colls.total.get(cid) ?? 0
@@ -272,7 +273,13 @@ export function SidebarList(p: Props) {
           aria-label="제목·본문 찾기"
           aria-keyshortcuts="/ Control+K Meta+K"
           value={list.query}
-          onChange={(e) => list.setQuery(e.target.value)}
+          onChange={(e) => {
+            list.setQuery(e.target.value)
+            list.setSearchOn(true)
+          }}
+          // 탭으로 나갔다가 검색칸을 누르면(·/·Ctrl+K) 남겨 둔 검색어 그대로 검색 결과로
+          onFocus={() => list.setSearchOn(true)}
+          onClick={() => list.setSearchOn(true)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               const find = list.query.trim()
@@ -313,7 +320,8 @@ export function SidebarList(p: Props) {
             aria-pressed={!searching && list.tab === tab}
             className={cx(styles.segBtn, !searching && list.tab === tab ? styles.segOn : styles.segIdle)}
             onClick={() => {
-              list.setQuery('')
+              list.setSearchOn(false) // 검색어는 남긴다 — 검색칸을 누르면 돌아온다
+              searchRef.current?.blur() // 포커스가 남으면(iOS는 버튼을 눌러도 안 옮겨 감) 다시 들어올 때 focus가 안 생긴다
               list.setTab(tab)
             }}
           >

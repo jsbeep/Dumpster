@@ -17,6 +17,9 @@ export interface RevealRequest {
 export interface ListState {
   query: string
   setQuery: (q: string) => void
+  // 검색 결과를 보고 있나 (12-11) — 아래 탭(컬렉션·최근·태그)으로 나가도 검색어는 남겨 두고, 검색칸을 누르면 그 검색으로 돌아온다
+  searchOn: boolean
+  setSearchOn: (on: boolean) => void
   tab: SideTab
   setTab: (t: SideTab) => void
   tag: string | null
@@ -37,6 +40,7 @@ export interface TagRequest {
 
 export function useSidebarList(ix: GraphIndex, focusDoc: string | null, reveal: RevealRequest | null, tagReq: TagRequest | null, onReveal: () => void) {
   const [query, setQuery] = useState('')
+  const [searchOn, setSearchOn] = useState(true)
   const [tab, setTab] = useState<SideTab>('collections')
   const [tag, setTag] = useState<string | null>(null)
   const [open, setOpen] = useState<Set<string>>(() => new Set())
@@ -49,6 +53,8 @@ export function useSidebarList(ix: GraphIndex, focusDoc: string | null, reveal: 
   const list: ListState = {
     query,
     setQuery,
+    searchOn,
+    setSearchOn,
     tab,
     setTab,
     tag,
@@ -88,7 +94,7 @@ export function useSidebarList(ix: GraphIndex, focusDoc: string | null, reveal: 
     const cid = ix.docsById.get(reveal.id)?.collectionId
     if (!cid) return
     setTab('collections')
-    setQuery('')
+    setSearchOn(false) // 검색어는 남긴다
     setOpen((s) => openUp(ix, s, cid))
     setOnly((o) => (o && !withinCollection(ix, o, cid) ? cid : o))
     scrollTo.current = reveal.id
@@ -100,7 +106,7 @@ export function useSidebarList(ix: GraphIndex, focusDoc: string | null, reveal: 
   useEffect(() => {
     if (!tagReq) return
     setTab('tags')
-    setQuery('')
+    setSearchOn(false)
     setTag(tagReq.tag)
     if (bodyRef.current) bodyRef.current.scrollTop = 0
     onReveal()
