@@ -1,6 +1,6 @@
 import { buildGraphIndex, SCHEMA_VERSION, type Collection, type Doc, type Graph } from '@dumpster/schema'
 import { describe, expect, it } from 'vitest'
-import { collectionAncestors, collectionTree, firstDocOf, withinCollection } from '../src/core/collections'
+import { collectionAncestors, collectionSiblings, collectionTree, firstDocOf, withinCollection } from '../src/core/collections'
 
 const col = (path: string[], manifestId: string | null = null): Collection => ({
   id: path.join('/'),
@@ -100,5 +100,21 @@ describe('컬렉션 순서 — 최근 고친 글이 있는 컬렉션 먼저', ()
 
   it('첫 화면 카드가 여는 글도 바뀐 첫 하위를 따른다', () => {
     expect(firstDocOf(gx, '몽고')).toBe('m1') // 자기 글 0 → 첫 하위(이제 병합)의 첫 글
+  })
+})
+
+describe('옆 컬렉션 (OT 아래 미리보기)', () => {
+  const sib = (cid: string) => {
+    const s = collectionSiblings(ix, cid)
+    return { parent: s.parent?.id ?? null, list: s.list.map((c) => c.id) }
+  }
+  it('같은 위 컬렉션 아래 다른 컬렉션, 자기 빼고', () => {
+    expect(sib('몽고/레거시')).toEqual({ parent: '몽고', list: ['몽고/병합'] })
+    expect(sib('몽고/병합')).toEqual({ parent: '몽고', list: ['몽고/레거시'] })
+  })
+  it('최상위·외동은 없음, 중간 폴더가 비공개면 가장 가까운 공개 상위가 부모', () => {
+    expect(sib('일지')).toEqual({ parent: null, list: [] })
+    expect(sib('정처기/실기')).toEqual({ parent: '정처기', list: [] })
+    expect(sib('정처기/실기/비공개/심화')).toEqual({ parent: '정처기/실기', list: [] })
   })
 })

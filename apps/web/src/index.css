@@ -8,12 +8,14 @@
    --side       사이드바·띠 바탕 (칸 바탕은 --page-bg)
    --side-hover 사이드바 줄에 마우스 — 불투명이어야 트리 점의 틈(--dot-bg)을 같은 색으로 칠할 수 있다
    --hover      칸 위 줄·버튼에 마우스 (반투명)
+   --page-hover 칸 바탕 위 --hover를 불투명으로 — 칸 안 트리 줄(OT 아래 미리보기)의 점 틈
    --line       칸·띠 사이 선
    --shadow-pop 떠 있는 것(목차·팝오버·떠 있는 사이드바·툴팁)에만 */
 :root {
   --side: #f7f7f7;
   --side-hover: #ececec;
   --hover: rgb(0 0 0 / 0.045);
+  --page-hover: color-mix(in srgb, var(--page-bg), black 4.5%);
   --line: #e6e6e6;
   --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 28px rgb(0 0 0 / 0.12);
 }
@@ -21,6 +23,7 @@
   --side: #252525;
   --side-hover: #2f2f2f;
   --hover: rgb(255 255 255 / 0.055);
+  --page-hover: color-mix(in srgb, var(--page-bg), white 5.5%);
   --line: #363636;
   --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.55);
 }

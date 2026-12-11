@@ -89,3 +89,11 @@ export function firstDocOf(ix: GraphIndex, cid: string): string | null {
   }
   return null
 }
+
+// 같은 위 컬렉션 아래 다른 컬렉션 (최근 고친 순, 자기 빼고). 최상위면 없음 — OT 아래 미리보기(pane/Peek)
+export function collectionSiblings(ix: GraphIndex, cid: string): { parent: Collection | null; list: Collection[] } {
+  const { parent, kids } = collectionTree(ix)
+  const p = parent.get(cid)
+  if (!p) return { parent: null, list: [] }
+  return { parent: ix.collectionsById.get(p) ?? null, list: (kids.get(p) ?? []).filter((c) => c.id !== cid) }
+}

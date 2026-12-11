@@ -6,7 +6,8 @@ import type { LinkMark } from '../core/links'
 import { foldedAway, shownTree } from '../core/treeRows'
 import { collapseNow, collapseY } from '../ui/motion'
 import { DocLink } from '../ui/DocLink'
-import { dotClass, type DotShape, type DotState } from '../ui/dots'
+import type { DotState } from '../ui/dots'
+import { shapeOf, TreeGraph } from '../ui/TreeGraph'
 import { activeOf, type View } from '../core/view'
 
 // 컬렉션 트리 한 개 (design.md §3 "트리 표시") — 행 모양은 mongolive 사이드바 트리(DatabaseTree)
@@ -14,7 +15,7 @@ import { activeOf, type View } from '../core/view'
 //   흐름 글 = 꽉 찬 점 + 행 바탕 + 굵게, 펼친 탭 = 꽉 찬 점 + 고리 + `연관`, 띠에 있는 탭 = 고리만
 //   점에 마우스를 올리면 범례 (TooltipLayer가 data-legend를 보고 ui/dots의 DotLegend를 띄운다)
 //   흐름 글·펼친 탭 글의 조상 갈래는 접어 둬도 항상 펼친다
-// 줄(git graph식)은 칸마다 16px — 세로줄·가로줄을 진짜 span으로 그린다
+// 줄(git graph식)·점은 ui/TreeGraph (OT 아래 미리보기와 같이 쓴다)
 // 점의 속(속 빈 점)과 고리 틈은 --dot-bg = 그 행의 바탕색 (행 바탕이 바뀌면 같이 바뀐다 — 불투명 색만)
 
 const styles = {
@@ -28,9 +29,6 @@ const styles = {
   titleIdle: 'text-slate-600',
   titleSel: 'font-bold text-slate-900',
   titleAct: 'font-semibold text-slate-900',
-  cell: 'relative w-4 shrink-0',
-  v: 'absolute left-[7px] border-l-[1.5px] border-slate-300', // 세로줄
-  h: 'absolute top-[calc(50%-0.75px)] border-t-[1.5px] border-slate-300', // 가로줄
   badge: 'shrink-0 whitespace-nowrap px-1 text-[11px] font-semibold text-slate-500',
   mark: 'grid h-5 w-5 shrink-0 place-items-center text-slate-500',
   from: 'flex max-w-[44%] items-center gap-1 overflow-hidden whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11.5px] text-slate-500 transition-colors hover:bg-hover hover:text-slate-900',
@@ -63,12 +61,11 @@ export function Tree({ ix, collectionId, view, marks, hl, folds, onFold, onOpen,
     const isAct = cur === r.docId
     const isFolded = folded.has(r.docId)
     const isHl = hl.includes(r.docId)
-    const up = r.branch === 'none' && !r.root
     const down = r.forks > (isFolded ? r.sides : 0) // 곁가지를 접어도 본줄기가 있으면 선이 이어진다
     const mk = marks.get(r.docId)
     const from = r.continuesFrom ? ix.docsById.get(r.continuesFrom) : undefined
     const fromCol = from && ix.collectionsById.get(from.collectionId)
-    const shape: DotShape = d.kind === 'manifest' ? 'man' : r.forks > 1 ? 'fork' : 'idle'
+    const shape = shapeOf(d.kind, r)
     const state: DotState = isSel ? 'sel' : isAct ? 'act' : inTabs.has(r.docId) ? 'open' : ''
     return (
       <m.div key={r.docId} {...(still ? collapseNow : collapseY)} className="overflow-hidden">
@@ -80,24 +77,7 @@ export function Tree({ ix, collectionId, view, marks, hl, folds, onFold, onOpen,
           data-hl={isHl || undefined}
         >
           <DocLink id={r.docId} onGo={() => onOpen(r.docId)} className={styles.link}>
-            <span className="flex shrink-0">
-              {r.guides.map((g, i) => (
-                <span key={i} className={styles.cell}>
-                  {g && <span className={cx(styles.v, 'inset-y-0')} />}
-                </span>
-              ))}
-              {r.branch !== 'none' && (
-                <span className={styles.cell}>
-                  <span className={cx(styles.v, 'top-0', r.branch === 'mid' ? 'bottom-0' : 'h-1/2')} />
-                  <span className={cx(styles.h, 'left-[7px] right-0')} />
-                </span>
-              )}
-              <span className={styles.cell} data-legend={`${shape} ${state}`.trim()} data-tt-align="left">
-                {r.branch !== 'none' && <span className={cx(styles.h, 'left-0 w-2')} />}
-                {(up || down) && <span className={cx(styles.v, up && down ? 'inset-y-0' : up ? 'top-0 h-1/2' : 'bottom-0 top-1/2')} />}
-                <span data-dot={isSel || isAct ? 'sel' : inTabs.has(r.docId) ? 'open' : ''} className={dotClass(shape, state)} />
-              </span>
-            </span>
+            <TreeGraph row={r} down={down} shape={shape} state={state} legend />
             <span className={cx(styles.title, isSel ? styles.titleSel : isAct ? styles.titleAct : styles.titleIdle)} data-row-title>
               {d.title}
             </span>

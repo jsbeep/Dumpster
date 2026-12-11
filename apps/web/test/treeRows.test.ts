@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { buildGraph } from '../../builder/src/build'
 import { descendants } from '../src/core/links'
-import { forkTrail, shownTree, stepRow } from '../src/core/treeRows'
+import { foldedAway, forkTrail, peekTree, PEEK_MAX, shownTree, stepRow } from '../src/core/treeRows'
 import type { View } from '../src/core/view'
 
 // 트리 보이는 행 · j/k (P4.3) — 짜가 볼트 그래프 그대로. 기대값은 ix.tree 순서에서 끌어낸다 (행 모양에 안 묶이게)
@@ -127,5 +127,44 @@ describe('곁가지 태그 _branch — 접기·브레드크럼은 곁가지만',
     expect(stepRow(ix2, v('A'), {}, 'A', 1)).toBe('S')
     expect(stepRow(ix2, v('S2'), {}, 'S2', 1)).toBe('B')
     expect(stepRow(ix2, v('M'), { c: ['A'] }, 'A', 1)).toBe('B')
+  })
+})
+
+describe('OT 아래 미리보기 — 트리를 max줄 안으로 (peekTree)', () => {
+  const all = ix.tree(cid).rows.map((r) => r.docId)
+  const visibleWith = (folds: Set<string>) => {
+    const hidden = new Set([...folds].flatMap((f) => foldedAway(ix, f)))
+    return all.filter((x) => !hidden.has(x))
+  }
+  for (const max of [2, 3, 5, PEEK_MAX, 12, all.length]) {
+    it(`max ${max}: 매니페스트부터, 접힌 분기점은 +n, 더 펴면 넘친다`, () => {
+      const p = peekTree(ix, cid, max)
+      const ids = p.rows.map((r) => r.docId)
+      expect(ids.length).toBeLessThanOrEqual(max)
+      expect(ids[0]).toBe(id('OT.홈서버 구축기'))
+      expect(p.total).toBe(ix.tree(cid).rows.length + ix.tree(cid).orphans.length)
+      const folds = new Set(p.folded.keys())
+      for (const [f, n] of p.folded) expect(n).toBe(foldedAway(ix, f).length)
+      // 보이는 줄 = 접은 분기점만 숨긴 트리의 앞쪽 (순서 그대로)
+      const vis = visibleWith(folds)
+      expect(ids).toEqual(vis.slice(0, ids.length))
+      if (all.length <= max) {
+        expect(ids).toEqual(all)
+        expect(p.folded.size).toBe(0)
+        return
+      }
+      // 접힌 분기점은 하나만 더 펴도 max를 넘는다 (넘지 않으면 폈어야 함)
+      for (const f of folds) {
+        const opened = new Set(folds)
+        opened.delete(f)
+        expect(visibleWith(opened).length).toBeGreaterThan(max)
+      }
+    })
+  }
+  it('곁가지 없는 짧은 컬렉션(블록 견본)은 그대로', () => {
+    const bc = ix.docsById.get(id('OT.블록 견본'))!.collectionId
+    const t = ix.tree(bc)
+    const p = peekTree(ix, bc, Math.max(t.rows.length, 1))
+    expect(p.rows.map((r) => r.docId)).toEqual(t.rows.map((r) => r.docId))
   })
 })

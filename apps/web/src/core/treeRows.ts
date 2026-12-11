@@ -52,3 +52,37 @@ export function forkTrail(ix: GraphIndex, id: string): string[] {
   const chain = [...ix.ancestors(id), id]
   return chain.slice(0, -1).filter((a, i) => ix.sides(a).includes(chain[i + 1]))
 }
+
+// OT(매니페스트) 아래 컬렉션 미리보기 (12-11, pane/Peek) — 트리를 max줄 안으로 줄인다
+//   다 들어가면 그대로. 아니면 곁가지를 전부 접고(본줄기만) 위에서부터 분기점을 하나씩 펴 본다 — 펴도 max줄 안이면 편 채로.
+//   본줄기만으로도 넘치면 앞에서 max줄. 따로 읽는 글은 안 넣는다 (전체 편수엔 든다)
+export const PEEK_MAX = 8
+
+export interface PeekTree {
+  rows: TreeRow[]
+  folded: Map<string, number> // 보이는 행 중 접힌 분기점 → 숨은 글 수 (+n)
+  total: number // 컬렉션 글 수 (따로 읽는 글까지)
+}
+
+export function peekTree(ix: GraphIndex, collectionId: string, max = PEEK_MAX): PeekTree {
+  const t = ix.tree(collectionId)
+  const all = t.rows.filter((r) => ix.docsById.has(r.docId))
+  const total = all.length + t.orphans.filter((r) => ix.docsById.has(r.docId)).length
+  const forks = all.filter((r) => r.sides > 0).map((r) => r.docId) // 트리 순서 — 바깥 분기점이 안쪽보다 먼저
+  const fold = new Set(all.length > max ? forks : [])
+  const visible = () => {
+    const hidden = new Set([...fold].flatMap((f) => foldedAway(ix, f)))
+    return all.filter((r) => !hidden.has(r.docId))
+  }
+  let rows = visible()
+  for (const f of forks) {
+    if (!fold.has(f) || !rows.some((r) => r.docId === f)) continue // 바깥 갈래가 접혀 안 보이는 분기점은 그대로
+    fold.delete(f)
+    const opened = visible()
+    if (opened.length <= max) rows = opened
+    else fold.add(f)
+  }
+  rows = rows.slice(0, max)
+  const folded = new Map(rows.filter((r) => fold.has(r.docId)).map((r) => [r.docId, foldedAway(ix, r.docId).length]))
+  return { rows, folded, total }
+}

@@ -11,9 +11,11 @@ import { dateTip, ymd } from '../ui/format'
 import { Crumbs } from './Crumbs'
 import { Links } from './Links'
 import { Pager } from './Pager'
+import { Peek } from './Peek'
 import { frame } from './styles'
 
-// 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목 · 날짜·태그·↙↗·함께 볼 글 개수 · 블록 · 이전/다음 카드 · 연결 목록
+// 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목 · 날짜·태그·↙↗·함께 볼 글 개수 · 블록
+//   · (OT면) 컬렉션 미리보기 Peek · 이전/다음 카드 · 연결 목록 · 글 끝 여백(frame.tail)
 
 const styles = {
   cfrom: 'mt-1.5 flex w-fit max-w-full items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[12.5px] text-slate-500 transition-colors hover:text-slate-900',
@@ -56,7 +58,7 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
   return (
     <article
       ref={articleRef}
-      className={cx(frame.page, tocRail ? frame.padToc : frame.padEven, '[&_figure_img]:cursor-zoom-in')}
+      className={cx(frame.page, frame.tail, tocRail ? frame.padToc : frame.padEven, '[&_figure_img]:cursor-zoom-in')}
       onClick={(e) => {
         // 본문 그림 누르면 크게 (북마크 카드 그림은 링크라 제외)
         const img = (e.target as HTMLElement).closest('img')
@@ -111,6 +113,7 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
       <div data-body>
         <BlockRenderer blocks={doc.blocks} onOpenDoc={onOpenDoc} />
       </div>
+      {doc.kind === 'manifest' && <Peek ix={ix} doc={doc} onStep={(id) => dispatch({ type: 'step', slot, id })} onReveal={onReveal} />}
       <footer className="mt-11 flex flex-col gap-7 border-t border-line pt-6">
         <Pager ix={ix} doc={doc} slot={slot} dispatch={dispatch} />
         <Links ix={ix} doc={doc} slot={slot} view={view} dispatch={dispatch} />
