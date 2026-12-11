@@ -1,7 +1,7 @@
 import { cx } from '@dumpster/blocks'
 import type { Collection, GraphIndex } from '@dumpster/schema'
 import { AnimatePresence, m } from 'framer-motion'
-import { ChevronDown, ChevronLeft, Maximize2, Minimize2, PanelLeftClose, Search, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, House, Maximize2, Minimize2, PanelLeftClose, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { collectionTree, withinCollection } from '../core/collections'
 import type { Store } from '../core/data'
@@ -254,7 +254,13 @@ export function SidebarList(p: Props) {
           <p className={styles.brandTitle}>{SITE.title}</p>
           <p className={styles.brandSub}>{SITE.author}</p>
         </button>
-        <ThemeToggle size="lg" />
+        {/* 첫 화면 — 이름 칸도 첫 화면으로 가지만 누를 수 있는 티가 안 나서 다크 모드 옆에 버튼으로 (12-11 사용자) */}
+        <div className="flex shrink-0 items-center gap-0.5">
+          <IconButton label="첫 화면" size="lg" tone="side" onClick={p.onHome} data-home-btn>
+            <House size={16} />
+          </IconButton>
+          <ThemeToggle size="lg" />
+        </div>
       </div>
       <div className="relative mx-3 mt-1 shrink-0">
         <Search size={14} className={styles.searchIcon} aria-hidden />
