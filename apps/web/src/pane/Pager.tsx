@@ -119,13 +119,13 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
 
   // 좁은 칸은 한 줄로 쌓되 다음(right)이 위 — flex-col-reverse. 넓으면 둘씩 (이전 | 다음)
   return (
-    // 넓을 때 두 카드 높이를 맞춘다(한쪽만 날짜 줄이 있어 들쭉날쭉) — 갈래 목록은 길어서 맞추지 않음
+    // 두 카드 높이는 따로 — 맞추면 짧은 쪽이 빈 상자가 된다 (12-11 사용자, 첫 화면 카드 벽돌 쌓기와 같은 생각)
     <nav
-      className={cx('flex flex-col-reverse gap-3 @[470px]:grid @[470px]:grid-cols-[repeat(2,minmax(0,360px))] @[470px]:justify-between', nexts.length > 1 ? '@[470px]:items-start' : '@[470px]:items-stretch')}
+      className="flex flex-col-reverse gap-3 @[470px]:grid @[470px]:grid-cols-[repeat(2,minmax(0,360px))] @[470px]:items-start @[470px]:justify-between"
       aria-label="이전·다음 글"
     >
       {left}
-      {right && <div className={cx('flex min-w-0 flex-col [&>*]:flex-1', !left && '@[470px]:col-span-2')}>{right}</div>}
+      {right && <div className={cx('flex min-w-0 flex-col', !left && '@[470px]:col-span-2')}>{right}</div>}
     </nav>
   )
 }
