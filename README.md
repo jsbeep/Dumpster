@@ -1,4 +1,4 @@
-# [헌옷수거함](https://jsbeep.github.io/)
+# [헌옷수거함](https://jsbeep.github.io/Dumpster/)
 
 블로그 만들려고 온몸비틀기
 
