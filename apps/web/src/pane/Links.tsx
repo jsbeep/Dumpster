@@ -13,7 +13,7 @@ import { DocLink } from '../ui/DocLink'
 
 const rr = {
   row: 'flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5',
-  live: 'transition-colors hover:bg-hover',
+  live: 'transition-colors press:bg-hover',
   dead: 'cursor-not-allowed',
   t: 'min-w-0 flex-1 truncate text-[14.5px]',
   m: 'whitespace-nowrap text-[12px] text-slate-400',

@@ -26,9 +26,9 @@ const styles = {
   // 바탕 층(SelBg, -z-10)은 행마다가 아니라 목록 전체(SidebarList 목록 상자 isolate) 기준으로 깐다 — 행이 제 쌓임 맥락이면
   // 아래로 미끄러지는 바탕이 지나가는 위 행 글자를 덮는다(뒤 행이 앞 행 위에 그려져서)
   row: 'group relative flex h-7 max-[720px]:h-9 items-center gap-0.5 rounded-md pr-1 text-[13px] transition-colors',
-  rowIdle: 'hover:bg-side-hover',
+  rowIdle: 'press:bg-side-hover',
   // 점의 속·고리 틈(--dot-bg) = 그 행에 보이는 바탕 — 둘 중 하나만
-  dotIdle: '[--dot-bg:var(--side)] hover:[--dot-bg:var(--side-hover)]',
+  dotIdle: '[--dot-bg:var(--side)] press:[--dot-bg:var(--side-hover)]',
   dotSel: '[--dot-bg:rgb(var(--c-selected))]',
   // 제목 밑줄 — 제목 글자 폭만큼(글자를 감싼 inline 상자 안, 잘린 제목이면 같이 잘림). 켜지면 왼쪽부터 0.28초에 그어지고,
   // 꺼지면 0.12초 흐려진 뒤(그동안은 다 그어진 채) 왼쪽 끝으로 되감아 둔다
@@ -45,8 +45,8 @@ const styles = {
   titleAct: 'font-semibold text-slate-900',
   badge: 'shrink-0 whitespace-nowrap px-1 text-[11px] font-semibold text-slate-500',
   mark: 'grid h-5 w-5 shrink-0 place-items-center text-slate-500',
-  from: 'flex max-w-[44%] items-center gap-1 overflow-hidden whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11.5px] text-slate-500 transition-colors hover:bg-hover hover:text-slate-900',
-  fold: 'flex h-5 shrink-0 items-center gap-px rounded px-1 text-[11px] tabular-nums text-slate-400 transition-colors hover:bg-hover hover:text-slate-900',
+  from: 'flex max-w-[44%] items-center gap-1 overflow-hidden whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11.5px] text-slate-500 transition-colors press:bg-hover press:text-slate-900',
+  fold: 'flex h-5 shrink-0 items-center gap-px rounded px-1 text-[11px] tabular-nums text-slate-400 transition-colors press:bg-hover press:text-slate-900',
   sep: 'mx-2 mb-1 mt-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400',
 } as const
 

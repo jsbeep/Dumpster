@@ -8,7 +8,7 @@ import { DocLink } from '../ui/DocLink'
 //   날짜 | 선·점 | 제목 (새 글 표시) | 컬렉션(넓을 때만)
 // 줄 위아래 여백(py-2)까지 선이 이어지게 -top-2/-bottom-2. 첫 줄은 점에서 시작, 끝 줄은 점에서 끝
 const LINE = 'absolute left-[7.75px] -translate-x-1/2 border-l-[1.5px] border-slate-300'
-const DOT = 'absolute left-[7.75px] top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors group-hover:bg-slate-900'
+const DOT = 'absolute left-[7.75px] top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors group-press:bg-slate-900'
 
 export function Timeline({ ix, onOpen }: { ix: GraphIndex; onOpen: (id: string) => void }) {
   const rows = useMemo(() => timeline(ix.graph.docs), [ix])
@@ -19,7 +19,7 @@ export function Timeline({ ix, onOpen }: { ix: GraphIndex; onOpen: (id: string) 
           key={r.doc.id}
           id={r.doc.id}
           onGo={() => onOpen(r.doc.id)}
-          className="group -mx-2.5 grid grid-cols-[38px_16px_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2.5 py-2 transition-colors hover:bg-hover @[560px]:grid-cols-[38px_16px_minmax(0,1fr)_auto]"
+          className="group -mx-2.5 grid grid-cols-[38px_16px_minmax(0,1fr)] items-center gap-x-2 rounded-md px-2.5 py-2 transition-colors press:bg-hover @[560px]:grid-cols-[38px_16px_minmax(0,1fr)_auto]"
           data-home-recent
         >
           <span className="font-mono text-[11.5px] tabular-nums text-slate-400" data-day>

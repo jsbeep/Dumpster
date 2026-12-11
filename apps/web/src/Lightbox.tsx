@@ -24,7 +24,7 @@ const DRAG = 4 // 이만큼(px) 움직이면 누르기가 아니라 끌기
 const styles = {
   box: 'fixed inset-x-0 inset-y-0 z-[200] bg-black/85 max-[720px]:inset-y-3 max-[720px]:shadow-[0_0_0_200px_rgb(0_0_0/0.85)]',
   close:
-    'absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-md bg-black/70 text-neutral-200 transition-colors hover:bg-black/90 hover:text-white',
+    'absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-md bg-black/70 text-neutral-200 transition-colors press:bg-black/90 press:text-white',
   // X와 같은 줄 가운데 — 화면에 맞춤일 땐 그림 위 빈 줄(pt-14)이라 안 겹친다. 누르기는 밑으로 지나간다
   hint: 'pointer-events-none absolute inset-x-0 top-3 flex h-10 items-center justify-center',
   hintText: 'rounded bg-black/70 px-2 py-1 text-[11.5px] leading-none text-neutral-200',

@@ -11,7 +11,7 @@ const styles = {
   pc: 'absolute bottom-4 right-5 z-10',
   phone: cx('fixed bottom-4 right-4 z-30', frame.push, frame.slide),
   // 그림자는 살짝만 (11-28 사용자: shadow-pop은 과하고 폰 주소창 칸에 잘렸다 — 버튼 밑 16px 안에서 끝나게)
-  btn: 'flex h-9 w-9 max-[720px]:h-11 max-[720px]:w-11 items-center justify-center rounded-md border border-line bg-page text-slate-500 shadow-[0_1px_3px_rgb(0_0_0/0.08)] transition-[opacity,transform,visibility,color] duration-150 hover:text-slate-900 motion-reduce:transition-none',
+  btn: 'flex h-9 w-9 max-[720px]:h-11 max-[720px]:w-11 items-center justify-center rounded-md border border-line bg-page text-slate-500 shadow-[0_1px_3px_rgb(0_0_0/0.08)] transition-[opacity,transform,visibility,color] duration-150 press:text-slate-900 motion-reduce:transition-none',
   on: 'visible translate-y-0 opacity-100',
   off: 'invisible translate-y-1 opacity-0', // invisible — 숨은 동안 Tab으로도 안 잡힌다
 } as const

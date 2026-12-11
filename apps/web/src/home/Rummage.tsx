@@ -45,7 +45,7 @@ export function Rummage({ ix, onOpen }: { ix: GraphIndex; onOpen: (id: string) =
     <button
       type="button"
       onClick={go}
-      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-line px-3 text-[13px] text-slate-600 transition-colors hover:bg-hover hover:text-slate-900 max-[720px]:h-10"
+      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-line px-3 text-[13px] text-slate-600 transition-colors press:bg-hover press:text-slate-900 max-[720px]:h-10"
       aria-label="아무거나"
       data-tt="뒤적뒤적"
       data-rummage

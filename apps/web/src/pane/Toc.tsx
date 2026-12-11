@@ -53,7 +53,7 @@ export function Toc({ heads, current, onGo }: { heads: BlockOf<'heading'>[]; cur
                 key={h.anchor}
                 type="button"
                 className={cx(
-                  'block w-full rounded-md px-2.5 py-[7px] text-left text-[14px] leading-snug transition-colors hover:bg-hover hover:text-slate-900',
+                  'block w-full rounded-md px-2.5 py-[7px] text-left text-[14px] leading-snug transition-colors press:bg-hover press:text-slate-900',
                   h.anchor === current ? 'font-semibold text-slate-900' : 'text-slate-500',
                 )}
                 style={{ paddingLeft: 10 + (h.level - minLv) * 14 }}

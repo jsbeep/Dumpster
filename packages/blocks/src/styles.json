@@ -14,8 +14,8 @@
     "strike": "line-through decoration-slate-400",
     "highlight": "rounded-[2px] bg-amber-200/70 text-inherit [box-decoration-break:clone]",
     "color": "text-[color:var(--ink)] dark:text-[color:oklch(from_var(--ink)_max(l,0.7)_c_h)]",
-    "url": "text-accent-700 underline decoration-accent-300 underline-offset-[3px] transition-colors hover:decoration-accent-600",
-    "doc": "rounded-[3px] font-medium text-accent-700 underline decoration-accent-300 underline-offset-[3px] transition-colors hover:bg-accent-50 hover:decoration-accent-600",
+    "url": "text-accent-700 underline decoration-accent-300 underline-offset-[3px] transition-colors press:decoration-accent-600",
+    "doc": "rounded-[3px] font-medium text-accent-700 underline decoration-accent-300 underline-offset-[3px] transition-colors press:bg-accent-50 press:decoration-accent-600",
     "missing": "text-slate-400"
   },
   "heading": {
@@ -94,7 +94,7 @@
   "code": {
     "box": "group/code relative min-w-0 overflow-hidden rounded-lg border border-code-border bg-code-bg text-code-fg",
     "label": "flex h-9 select-none items-center border-b border-code-border px-4 font-mono text-[0.6875em] uppercase tracking-wider text-code-muted",
-    "copy": "absolute right-1.5 top-1 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md border border-code-border bg-code-bg text-code-muted opacity-0 transition hover:text-code-fg focus-visible:opacity-100 group-hover/code:opacity-100 [@media(hover:none)]:opacity-100",
+    "copy": "absolute right-1.5 top-1 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md border border-code-border bg-code-bg text-code-muted opacity-0 transition press:text-code-fg focus-visible:opacity-100 group-hover/code:opacity-100 [@media(hover:none)]:opacity-100",
     "pre": "overflow-x-auto overscroll-x-contain px-4 py-3 font-mono text-[0.8125em] leading-[1.6] [tab-size:4]"
   },
   "table": {
@@ -118,7 +118,7 @@
     "caption": "mt-1.5 text-[0.8125em] text-slate-400"
   },
   "bookmark": {
-    "card": "flex min-w-0 items-stretch overflow-hidden rounded-lg border border-slate-200 bg-white no-underline transition-colors hover:bg-slate-50",
+    "card": "flex min-w-0 items-stretch overflow-hidden rounded-lg border border-slate-200 bg-white no-underline transition-colors press:bg-slate-50",
     "body": "flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3",
     "title": "truncate text-[0.875em] font-medium text-slate-800",
     "description": "line-clamp-2 text-[0.75em] leading-[1.5] text-slate-500",
@@ -128,7 +128,7 @@
   },
   "embed": {
     "card": "flex min-w-0 items-center gap-2.5 rounded-lg border border-slate-200 px-3.5 py-2.5 text-[0.9375em]",
-    "active": "bg-white text-slate-800 no-underline transition-colors hover:border-accent-300 hover:bg-accent-50",
+    "active": "bg-white text-slate-800 no-underline transition-colors press:border-accent-300 press:bg-accent-50",
     "inactive": "cursor-default bg-slate-50 text-slate-400",
     "icon": "h-4 w-4 shrink-0",
     "iconActive": "text-accent-500",

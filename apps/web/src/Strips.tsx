@@ -20,10 +20,10 @@ const styles = {
   vtitle: 'min-h-0 shrink overflow-hidden text-ellipsis whitespace-nowrap pb-2 text-[13px] font-semibold text-slate-700 [writing-mode:vertical-rl]',
   // 탭 한 칸 = 제목 길이만큼 (길면 240px에서 말줄임). 많아서 넘치면 다 같이 줄어든다
   seg: 'group flex max-h-60 min-h-0 shrink flex-col border-b border-line',
-  segBtn: 'flex min-h-0 flex-col items-center gap-2 pt-3 transition-colors hover:bg-side-hover hover:text-slate-900',
+  segBtn: 'flex min-h-0 flex-col items-center gap-2 pt-3 transition-colors press:bg-side-hover press:text-slate-900',
   segIdle: 'text-slate-400',
   segCur: 'text-slate-900',
-  close: 'grid h-7 shrink-0 place-items-center text-slate-400 opacity-50 transition-colors hover:bg-side-hover hover:text-rose-600 group-hover:opacity-100',
+  close: 'grid h-7 shrink-0 place-items-center text-slate-400 opacity-50 transition-colors press:bg-side-hover press:text-rose-600 group-hover:opacity-100',
 } as const
 
 const motionProps = (dir: number, z: number) => ({
@@ -42,7 +42,7 @@ export const FlowSpine = forwardRef<HTMLElement, { title: string; z: number; dis
     <m.section ref={ref} {...motionProps(-1, z)} className={cx(styles.card, 'overflow-hidden')} data-slot="main" data-spine>
       <button
         type="button"
-        className="flex h-full w-full flex-col items-center gap-2.5 pt-3 text-slate-500 transition-colors hover:bg-side-hover"
+        className="flex h-full w-full flex-col items-center gap-2.5 pt-3 text-slate-500 transition-colors press:bg-side-hover"
         onClick={() => dispatch({ type: 'expand' })}
         aria-label="이어읽기 칸 펼치기"
         data-tt={`이어읽기 칸 펼치기 — ${title}`}
@@ -139,7 +139,7 @@ function More({ items, side, title, close, dispatch }: { items: Item[]; side: 'l
     <div className="relative shrink-0" ref={ref}>
       <button
         type="button"
-        className="grid h-10 w-full place-items-center border-t border-line text-[12px] font-semibold tabular-nums text-slate-500 transition-colors hover:bg-side-hover hover:text-slate-900"
+        className="grid h-10 w-full place-items-center border-t border-line text-[12px] font-semibold tabular-nums text-slate-500 transition-colors press:bg-side-hover press:text-slate-900"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         data-tt={`더 먼 탭 ${items.length}개`}
@@ -157,7 +157,7 @@ function More({ items, side, title, close, dispatch }: { items: Item[]; side: 'l
             )}
           >
             {items.map((it) => (
-              <div key={it.id} className="group flex items-center rounded-md hover:bg-hover">
+              <div key={it.id} className="group flex items-center rounded-md press:bg-hover">
                 <button
                   type="button"
                   className="min-w-0 flex-1 truncate rounded-md px-2.5 py-1.5 text-left text-[13px] text-slate-600"

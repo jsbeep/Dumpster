@@ -13,7 +13,7 @@ import { ago } from '../ui/format'
 // 폰(좁은 칸 한 줄)에선 다음이 위 — 엄지가 먼저 닿게 (12-11 사용자)
 
 const pg = {
-  card: 'group flex min-w-0 flex-col gap-1 rounded-lg border border-line px-4 py-3 transition-colors hover:border-slate-300 hover:bg-hover',
+  card: 'group flex min-w-0 flex-col gap-1 rounded-lg border border-line px-4 py-3 transition-colors press:border-slate-300 press:bg-hover',
   // 카드에 마우스 → 화살표가 갈 쪽으로 2px (12-11) — 칸이 그 쪽에서 들어오는 것과 짝
   toR: 'transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-0.5 motion-reduce:transition-none',
   toL: 'transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-x-0.5 motion-reduce:transition-none',
@@ -56,7 +56,7 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
           const cross = nx.collectionId !== doc.collectionId
           const info = cross ? null : branchInfo(ix, nx.id)
           return (
-            <DocLink key={nx.id} id={nx.id} onGo={step(nx.id)} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-hover" data-pg="branch">
+            <DocLink key={nx.id} id={nx.id} onGo={step(nx.id)} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 transition-colors press:bg-hover" data-pg="branch">
               <span className="shrink-0 font-mono text-[13px] leading-none text-slate-400">{k < nexts.length - 1 ? '├' : '└'}</span>
               <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-slate-900" data-pg-title>
                 {nx.title}
@@ -84,7 +84,7 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
     right = (
       <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line" data-pg-end>
         <span className="border-b border-dashed border-line px-4 py-2 text-right text-[12.5px] text-slate-400">이 갈래의 마지막 글</span>
-        <DocLink id={after.doc.id} onGo={step(after.doc.id)} className="group flex min-w-0 flex-col items-end gap-1 px-4 py-3 text-right transition-colors hover:bg-hover" data-pg={after.trunk ? 'trunk' : 'next-branch'}>
+        <DocLink id={after.doc.id} onGo={step(after.doc.id)} className="group flex min-w-0 flex-col items-end gap-1 px-4 py-3 text-right transition-colors press:bg-hover" data-pg={after.trunk ? 'trunk' : 'next-branch'}>
           <span className={pg.k}>
             {after.trunk ? '본줄기 이어 읽기' : '다음 갈래'}
             {after.trunk ? <ArrowRight size={14} className={pg.toR} aria-hidden /> : <GitBranch size={14} aria-hidden />}

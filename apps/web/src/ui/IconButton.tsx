@@ -19,9 +19,9 @@ const SIZE = {
   xxl: 'h-10 w-10 rounded-md max-[720px]:[&>svg]:size-[19px]',
 } as const
 const TONE = {
-  page: 'text-slate-400 hover:bg-hover hover:text-slate-900',
-  side: 'text-slate-500 hover:bg-side-hover hover:text-slate-900',
-  row: 'text-slate-400 hover:bg-selected hover:text-slate-900',
+  page: 'text-slate-400 press:bg-hover press:text-slate-900',
+  side: 'text-slate-500 press:bg-side-hover press:text-slate-900',
+  row: 'text-slate-400 press:bg-selected press:text-slate-900',
 } as const
 const ON = 'bg-selected text-slate-900'
 const SHOW = 'inline-flex'

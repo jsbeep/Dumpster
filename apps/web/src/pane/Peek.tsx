@@ -20,7 +20,7 @@ const styles = {
   head: 'flex items-center gap-1.5 px-2 pb-1.5 pt-1 text-[12.5px] text-slate-500',
   // 줄은 행 높이를 꽉 채워야 위아래 행과 이어진다(ui/TreeGraph 세로줄 inset-y-0) → items-stretch, 글자는 self-center
   row: 'flex h-8 max-[720px]:h-9 items-stretch gap-0.5 rounded-md pl-1 pr-2 text-[14px] [--dot-bg:var(--page-bg)]',
-  link: 'transition-colors hover:bg-hover hover:[--dot-bg:var(--page-hover)]',
+  link: 'transition-colors press:bg-hover press:[--dot-bg:var(--page-hover)]',
   title: 'min-w-0 flex-1 self-center truncate px-1.5',
   more: 'shrink-0 self-center text-[12px] tabular-nums text-slate-400',
   label: 'mt-2 border-t border-dashed border-line px-2 pb-1 pt-2.5 text-[11px] font-semibold text-slate-400',
@@ -84,7 +84,7 @@ export function Peek({ ix, doc, onStep, onReveal, anchor }: Props) {
         )
       })}
       {more > 0 && (
-        <button type="button" className={cx(styles.row, styles.link, 'w-full text-left text-[12.5px] text-slate-500 hover:text-slate-900')} onClick={() => onReveal(doc.id)} data-colpeek-all>
+        <button type="button" className={cx(styles.row, styles.link, 'w-full text-left text-[12.5px] text-slate-500 press:text-slate-900')} onClick={() => onReveal(doc.id)} data-colpeek-all>
           <span className="w-4 shrink-0 self-center text-center leading-none text-slate-400" aria-hidden>
             ⋮
           </span>

@@ -22,7 +22,7 @@ export const SelBg = () => <span aria-hidden className="pointer-events-none abso
 // 글 한 줄 (찾은 글·최근·태그) — 제목 + 흐린 한 줄. 지금 글이면 idle 대신 SelBg를 안에
 export const item = {
   row: 'relative flex w-full flex-col gap-0.5 rounded-md px-2 py-1.5 max-[720px]:py-2.5 transition-colors',
-  idle: 'hover:bg-side-hover',
+  idle: 'press:bg-side-hover',
   title: 'truncate text-[13px] font-medium text-slate-700',
   meta: 'flex gap-1.5 text-[11px] tabular-nums text-slate-400',
 } as const
@@ -30,7 +30,7 @@ export const item = {
 // 로고 = 글자색·바탕색을 뒤집은 네모 (라이트 = 검정 바탕, 다크 = 흰 바탕).
 // 평소엔 '헌', 올리면 무엇이 될지(전체 → 접기 아이콘, 레일 → 펼치기 아이콘)
 const LOGO =
-  'group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-900 text-[13px] font-bold text-white transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400'
+  'group relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-900 text-[13px] font-bold text-white transition-colors press:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400'
 
 export function Logo({ hoverIcon: HoverIcon, label, onClick }: { hoverIcon: LucideIcon; label: string; onClick: () => void }) {
   return (

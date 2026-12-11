@@ -118,5 +118,13 @@ module.exports = {
         '.dark': themeVars(true),
       })
     }),
+    // press: = 마우스 hover, 또는 손가락으로 누르는 중(data-press — 탐색기 apps/web/src/ui/press.ts가 붙인다, 12-12).
+    // 폰엔 hover가 없어서 누르는 동안 PC hover와 같은 모양을 보여준다. :active가 아닌 까닭은 press.ts.
+    // hover로 '나타나는' 것(group-hover:block·opacity-100)·글 끝 화살표는 그대로 group-hover: — 누르는 순간 튀어나오면 엉뚱하다
+    plugin(({ addVariant }) => {
+      const mouse = '@media (hover: hover) and (pointer: fine)'
+      addVariant('press', [`${mouse} { &:hover }`, '&[data-press]'])
+      addVariant('group-press', [`${mouse} { :merge(.group):hover & }`, ':merge(.group)[data-press] &'])
+    }),
   ],
 }

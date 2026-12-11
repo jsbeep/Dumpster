@@ -39,7 +39,7 @@ const styles = {
   segThumb:
     'pointer-events-none absolute inset-y-[3px] left-[3px] rounded-[5px] bg-page shadow-sm transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
   segBtn: 'relative flex h-7 max-[720px]:h-9 flex-1 items-center justify-center rounded-[5px] text-[12.5px] font-medium transition-colors', // relative — 바탕 장 위에
-  segIdle: 'text-slate-500 hover:text-slate-900',
+  segIdle: 'text-slate-500 press:text-slate-900',
   segOn: 'text-slate-900',
   divider: 'mx-3 my-2.5 h-px shrink-0 bg-line',
   body: 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-3', // 끝까지 굴려도 뒤(폰은 문서)가 안 따라 굴러감
@@ -48,7 +48,7 @@ const styles = {
   // isolate — 줄 밑 선택 바탕(shared SelBg, -z-10)이 이 상자 기준으로 깔린다: 모든 줄 글자 밑, 사이드바 바탕 위
   // relative — 미끄러지는 동안의 바탕 사본(useSelGlide)이 이 상자에 붙는다 (접기 상자 밖이라 안 잘림)
   // 컬렉션 줄 (mongolive ConnectionsTree 행)
-  collRow: 'group flex h-8 max-[720px]:h-9 w-full shrink-0 items-center gap-1.5 rounded-md pr-1 text-left text-[13px] transition-colors hover:bg-side-hover',
+  collRow: 'group flex h-8 max-[720px]:h-9 w-full shrink-0 items-center gap-1.5 rounded-md pr-1 text-left text-[13px] transition-colors press:bg-side-hover',
   collBtn: 'flex min-w-0 flex-1 items-center gap-1.5 self-stretch pl-0.5 text-left',
   collLabel: 'min-w-0 truncate font-semibold', // 글자 폭만 — 바로 뒤에 이어읽기 점 (누르는 영역은 collBtn 전체)
   // 이어읽는 글(흐름 칸)이 있는 컬렉션 — 은은한 회색 점 (건너읽기 탭은 안 찍음, 11-27 사용자)

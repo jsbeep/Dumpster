@@ -14,7 +14,7 @@ import { DocLink } from '../ui/DocLink'
 const MAX = 2
 const styles = {
   row: '-ml-1.5 mt-3.5 flex max-w-full items-center text-[12.5px] text-slate-500',
-  item: 'min-w-0 rounded-md px-1.5 py-0.5 transition-colors hover:bg-hover hover:text-slate-900',
+  item: 'min-w-0 rounded-md px-1.5 py-0.5 transition-colors press:bg-hover press:text-slate-900',
   sep: 'shrink-0 select-none text-slate-300',
 } as const
 

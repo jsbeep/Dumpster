@@ -8,7 +8,7 @@ import { item, SelBg } from './shared'
 
 const styles = {
   tag: 'rounded border px-2 py-0.5 text-[12px] transition-colors',
-  tagIdle: 'border-line text-slate-600 hover:bg-side-hover',
+  tagIdle: 'border-line text-slate-600 press:bg-side-hover',
   tagOn: 'border-transparent bg-selected font-medium text-slate-900',
   sectionHead: 'mx-2 mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400',
 } as const

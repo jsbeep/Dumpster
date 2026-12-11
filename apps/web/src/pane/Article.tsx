@@ -18,13 +18,13 @@ import { frame } from './styles'
 //   · (OT면) 컬렉션 미리보기 Peek · 이전/다음 카드 · 연결 목록 · 글 끝 여백(frame.tail)
 
 const styles = {
-  cfrom: 'mt-1.5 flex w-fit max-w-full items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[12.5px] text-slate-500 transition-colors hover:text-slate-900',
+  cfrom: 'mt-1.5 flex w-fit max-w-full items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[12.5px] text-slate-500 transition-colors press:text-slate-900',
   title: 'mt-2 text-[24px] font-bold leading-[1.3] tracking-[-0.02em] text-slate-900 [text-wrap:balance] @[560px]:text-[28px]',
   meta: 'mb-[26px] mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] tabular-nums text-slate-500',
   // 날짜(툴팁 = 쓴 날 자세히 · 얼마 전 · 고친 날)·#태그(→ 사이드바 태그 목록) — 글자 그대로, 누를 수 있는 티는 마우스 바탕만
-  metaBtn: '-mx-1 rounded px-1 transition-colors hover:bg-hover hover:text-slate-900',
+  metaBtn: '-mx-1 rounded px-1 transition-colors press:bg-hover press:text-slate-900',
   // ↙↗·함께 볼 글 개수 — 알약 대신 글자 + 아이콘
-  count: 'inline-flex items-center gap-0.5 rounded px-1 -mx-1 font-medium text-slate-500 transition-colors hover:bg-hover hover:text-slate-900',
+  count: 'inline-flex items-center gap-0.5 rounded px-1 -mx-1 font-medium text-slate-500 transition-colors press:bg-hover press:text-slate-900',
   gone: 'm-auto p-6 text-center text-[14px] text-slate-500',
 } as const
 

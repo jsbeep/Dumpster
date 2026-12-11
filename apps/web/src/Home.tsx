@@ -88,12 +88,12 @@ export const Home = forwardRef<HTMLElement, { ix: GraphIndex; z: number; phone: 
                 </>
               )
               const pad = 'flex flex-col gap-1 px-4 py-3.5'
-              const hover = 'transition-colors hover:bg-hover'
+              const hover = 'transition-colors press:bg-hover'
               // 하위 컬렉션이 없으면 카드 전체 = 그 컬렉션 첫 글(OT)
               if (!kids.length) {
                 const first = firstDocOf(ix, c.id)
                 return first ? (
-                  <DocLink key={c.id} id={first} onGo={() => onOpen(first)} className={cx(CARD, pad, hover, 'hover:border-slate-300')} data-home-card>
+                  <DocLink key={c.id} id={first} onGo={() => onOpen(first)} className={cx(CARD, pad, hover, 'press:border-slate-300')} data-home-card>
                     {head}
                   </DocLink>
                 ) : (
