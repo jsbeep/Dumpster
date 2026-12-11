@@ -47,7 +47,7 @@ export const Home = forwardRef<HTMLElement, { ix: GraphIndex; z: number; phone: 
       )}
       <div className={phone ? cx(frame.scrollPage, frame.cq, frame.push, frame.slide) : frame.scroll} style={phone ? { paddingTop: frame.head } : undefined}>
         <article className={cx(frame.page, frame.end, frame.padEven)}>
-          <div className="mt-8 flex items-end justify-between gap-3">
+          <div className="mt-2 md:mt-10 flex items-end justify-between gap-3">
             <h1 className="text-[24px] font-bold leading-[1.3] tracking-[-0.02em] text-slate-900 @[560px]:text-[28px]">{SITE.title}</h1>
             <Rummage ix={ix} onOpen={onOpen} />
           </div>
