@@ -28,6 +28,7 @@ interface Props {
   docId: string
   view: View
   dir: number // 들어오는 방향 (motion custom)
+  rise: number // 목록에서 고른 글 — 본문(스크롤 상자)만 1 = 아래 12px에서, -1 = 위에서. 칸 머리·목차 줄은 제자리 (useView Dir)
   half: boolean // 두 칸일 때 흐름 칸 — 폭을 반으로 묶는다
   onMenu?: () => void // 폰: 머리 왼쪽 ☰ → 사이드바가 칸을 밀며 나온다
   z: number // 왼쪽 칸일수록 위 (mongolive 밀러 컬럼 99 - 순서) — 들어오는 칸이 흐름 칸 밑에서 빠져나온다
@@ -75,6 +76,7 @@ export const Pane = forwardRef<HTMLElement, Props>(function Pane(p, ref) {
   const phoneToc =
     p.phone && heads.length >= 2 ? { label: curHead ? headText(curHead) : spy.title ? title : null, open: tocOpen, onToggle: () => setTocOpen((o) => !o) } : undefined
   const jump = useCallback((anchor: string) => scrollToAnchor(scrollRef.current, anchor), []) // Article(memo)에 넘긴다
+  const jumpHead = useCallback((anchor: string) => scrollToAnchor(scrollRef.current, anchor, false, true), []) // 목차 — 내려앉은 헤딩을 잠깐 칠함
   // 글 맨 위로 (폰 목차 펼침의 글 제목 · 맨 위로 버튼)
   const toTop = useCallback(() => {
     if (scrollRef.current) scrollerOf(scrollRef.current).scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
@@ -87,6 +89,9 @@ export const Pane = forwardRef<HTMLElement, Props>(function Pane(p, ref) {
   // 폰: 본문을 고정된 칸 머리 묶음 높이만큼 내린다(목차 펼침은 위에 덮어서 뺌). 같은 값이 본문 안에서 위에 붙는 것(열린 접는 콜아웃 제목줄 — blocks callout)의 높이
   const headH = frame.head + (find.seed.n > 0 && doc ? frame.head : 0)
   const phoneBody = (p.phone ? { '--stick-top': `${headH}px`, paddingTop: headH } : undefined) as CSSProperties | undefined
+  // 세로로 들어오기는 칸이 생길 때 한 번만 — 다른 동작으로 dir이 바뀌어도 클래스가 바뀌어 애니메이션이 다시 돌지 않게 처음 값을 묶는다.
+  //   스크롤 상자 자체를 움직인다: 헤딩·가리키는 블록까지 가는 계산은 상자와 본문의 차이라 움직이는 중에도 안 틀린다. 폰은 그대로 (B3)
+  const [rise] = useState(p.phone ? 0 : p.rise)
   const motion = p.phone
     ? {}
     : { custom: p.dir, variants: paneVariants, initial: 'enter', animate: 'center', exit: 'exit', transition: QUICK, layout: true, onLayoutAnimationComplete: unfreeze }
@@ -127,11 +132,11 @@ export const Pane = forwardRef<HTMLElement, Props>(function Pane(p, ref) {
             dispatch={dispatch}
           />
           {find.seed.n > 0 && doc && <FindBar slot={slot} rootRef={articleRef} scrollRef={scrollRef} ready={doc} seed={find.seed} onClose={find.close} />}
-          {phoneToc && tocOpen && <TocSheet title={title} heads={heads} current={spy.heading} onTop={toTop} onGo={jump} onClose={closeToc} />}
+          {phoneToc && tocOpen && <TocSheet title={title} heads={heads} current={spy.heading} onTop={toTop} onGo={jumpHead} onClose={closeToc} />}
           </div>
           <div className={cx('relative flex min-h-0 flex-1', p.phone && cx(frame.cq, frame.push, frame.slide))} style={phoneBody}>
             <div
-              className={p.phone ? frame.scrollPage : frame.scroll}
+              className={p.phone ? frame.scrollPage : cx(frame.scroll, rise > 0 ? 'animate-enter-up' : rise < 0 && 'animate-enter-down', 'motion-reduce:animate-none')}
               ref={scrollRef}
               onScroll={p.phone ? undefined : onScroll}
               data-scroll={p.phone ? 'page' : ''}
@@ -142,7 +147,7 @@ export const Pane = forwardRef<HTMLElement, Props>(function Pane(p, ref) {
                 <Gone />
               ) : null}
             </div>
-            {tocRail && <Toc heads={heads} current={spy.heading} onGo={jump} />}
+            {tocRail && <Toc heads={heads} current={spy.heading} onGo={jumpHead} />}
           </div>
           {/* 폰은 fixed라 밀리는 본문 묶음(transform) 밖에 둔다 — 안에 두면 그 묶음에 붙어 화면에서 떨어진다 */}
           <ToTop show={spy.far} phone={p.phone} onClick={toTop} />

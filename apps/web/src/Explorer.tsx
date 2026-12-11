@@ -146,11 +146,11 @@ export function Explorer({ store }: { store: Store }) {
       hl={[hover, rowFlash]}
       reveal={reveal}
       tagReq={tagReq}
-      onOpen={(id, land) => {
-        dispatch({ type: 'open', id, solo: phone }, land)
+      onOpen={(id, land, rise) => {
+        dispatch({ type: 'open', id, solo: phone, rise }, land)
         setDrawer(false)
       }}
-      onScan={(id) => dispatch({ type: 'open', id, scan: true })}
+      onScan={(id, rise) => dispatch({ type: 'open', id, scan: true, rise })}
       onHome={() => {
         dispatch({ type: 'home' })
         setDrawer(false)
@@ -177,7 +177,7 @@ export function Explorer({ store }: { store: Store }) {
         <div className="relative">
           <main className="relative min-w-0" onPointerDown={onPanesDown} data-panes="one">
             {shown ? (
-              <Pane key={`${shown[0]}:${shown[1]}`} slot={shown[0]} docId={shown[1]} dir={0} half={false} z={Z.main} focused {...paneProps} />
+              <Pane key={`${shown[0]}:${shown[1]}`} slot={shown[0]} docId={shown[1]} dir={0} rise={0} half={false} z={Z.main} focused {...paneProps} />
             ) : (
               home
             )}
@@ -206,11 +206,11 @@ export function Explorer({ store }: { store: Store }) {
                       coll === 'main' && hasRel ? (
                         <FlowSpine key="spine" z={Z.main} title={ix.docsById.get(view.main)?.title ?? '없는 글'} dispatch={dispatch} />
                       ) : (
-                        <Pane key={`main:${view.main}`} slot="main" docId={view.main} dir={dir.main} half={half} z={Z.main} focused={slot === 'main'} {...paneProps} />
+                        <Pane key={`main:${view.main}`} slot="main" docId={view.main} dir={dir.main} rise={dir.rise} half={half} z={Z.main} focused={slot === 'main'} {...paneProps} />
                       ),
                       leftTabs > 0 && <Stack key="stack-left" ix={ix} view={view} side="left" z={Z.left} phone={phone} dispatch={dispatch} />,
                       hasRel && active && coll !== 'rel' && (
-                        <Pane key={`rel:${active}`} slot="rel" docId={active} dir={dir.rel} half={false} z={Z.rel} focused={slot === 'rel'} {...paneProps} />
+                        <Pane key={`rel:${active}`} slot="rel" docId={active} dir={dir.rel} rise={0} half={false} z={Z.rel} focused={slot === 'rel'} {...paneProps} />
                       ),
                       rightTabs > 0 && <Stack key="stack-right" ix={ix} view={view} side="right" z={Z.right} phone={phone} dispatch={dispatch} />,
                     ]}

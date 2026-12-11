@@ -20,7 +20,8 @@ export interface View {
 export const HOME: View = { main: null, tabs: [], active: 0, collapsed: null }
 
 export type Action =
-  | { type: 'open'; id: string; scan?: boolean; solo?: boolean } // 트리·최근·태그 → 흐름 칸 교체. scan = j/k로 훑기(기록을 덮어씀)
+  | { type: 'open'; id: string; scan?: boolean; solo?: boolean; rise?: 1 | -1 } // 트리·최근·태그 → 흐름 칸 교체. scan = j/k로 훑기(기록을 덮어씀)
+  //   rise = 본문이 들어오는 쪽(화면만 씀, reduce는 안 봄): 1 = 아래에서(목록에서 지금 글보다 아래 줄·j·첫 화면), -1 = 위에서
   //   solo = 폰: 칸이 하나라 탭이 있으면 고른 글이 안 보인다 → 탭을 비우고 그 글만 (뒤로가기로 탭이 돌아옴)
   | { type: 'step'; slot: Slot; id: string } // 이전/다음 — 지금 칸 안에서
   | { type: 'link'; id: string } // 본문 링크·임베드·글 끝 목록 — 어느 칸에서든 연관 칸 새 탭

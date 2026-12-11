@@ -2,7 +2,7 @@ import { cx } from '@dumpster/blocks'
 import type { Collection, GraphIndex } from '@dumpster/schema'
 import { AnimatePresence, m } from 'framer-motion'
 import { ChevronDown, ChevronLeft, House, Maximize2, Minimize2, PanelLeftClose, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { collectionTree, withinCollection } from '../core/collections'
 import type { Store } from '../core/data'
 import { linkMarks } from '../core/links'
@@ -13,10 +13,11 @@ import { IconButton } from '../ui/IconButton'
 import { collapseNow, collapseY } from '../ui/motion'
 import { SITE } from '../ui/site'
 import { Recent } from './Recent'
-import { item, Logo, SiteLinks, TABS, ThemeToggle } from './shared'
+import { item, Logo, SelBg, SiteLinks, TABS, ThemeToggle } from './shared'
 import { Tags } from './Tags'
 import { Tree } from './Tree'
 import { useSearch } from './useSearch'
+import { useSelGlide } from './useSelGlide'
 import type { ListState } from './useSidebarList'
 
 // 사이드바 전체 단계의 내용 (붙어 있을 때·떠 있을 때·폰 서랍 모두 이것)
@@ -33,14 +34,19 @@ const styles = {
   // 폰: 16px 밑이면 iOS 사파리가 입력칸을 누를 때 화면을 확대해 버린다
   search: 'h-8 max-[720px]:h-10 w-full rounded-md border border-line bg-page pl-8 pr-8 text-[13px] max-[720px]:text-base text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-slate-400',
   searchIcon: 'pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400',
-  seg: 'mx-3 mt-2 flex shrink-0 gap-0.5 rounded-md bg-side-hover p-[3px]',
-  segBtn: 'flex h-7 max-[720px]:h-9 flex-1 items-center justify-center rounded-[5px] text-[12.5px] font-medium transition-colors',
+  // 탭 바탕은 버튼마다 칠하지 않고 한 장(segThumb)이 옆 칸으로 미끄러진다 (12-11). 검색 중엔 고른 탭이 없어 흐려져 사라짐
+  seg: 'relative mx-3 mt-2 flex shrink-0 gap-0.5 rounded-md bg-side-hover p-[3px]',
+  segThumb:
+    'pointer-events-none absolute inset-y-[3px] left-[3px] rounded-[5px] bg-page shadow-sm transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none',
+  segBtn: 'relative flex h-7 max-[720px]:h-9 flex-1 items-center justify-center rounded-[5px] text-[12.5px] font-medium transition-colors', // relative — 바탕 장 위에
   segIdle: 'text-slate-500 hover:text-slate-900',
-  segOn: 'bg-page text-slate-900 shadow-sm',
+  segOn: 'text-slate-900',
   divider: 'mx-3 my-2.5 h-px shrink-0 bg-line',
   body: 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 pb-3', // 끝까지 굴려도 뒤(폰은 문서)가 안 따라 굴러감
   // 폰: 목록이 짧아도 늘 1px은 굴러가게 — 굴릴 게 없는 상자엔 overscroll-contain이 안 먹는 브라우저가 있어서, 긴 목록과 같은 조건으로 (12-01)
-  fill: 'max-[720px]:min-h-[calc(100%+1px)]',
+  fill: 'relative isolate max-[720px]:min-h-[calc(100%+1px)]',
+  // isolate — 줄 밑 선택 바탕(shared SelBg, -z-10)이 이 상자 기준으로 깔린다: 모든 줄 글자 밑, 사이드바 바탕 위
+  // relative — 미끄러지는 동안의 바탕 사본(useSelGlide)이 이 상자에 붙는다 (접기 상자 밖이라 안 잘림)
   // 컬렉션 줄 (mongolive ConnectionsTree 행)
   collRow: 'group flex h-8 max-[720px]:h-9 w-full shrink-0 items-center gap-1.5 rounded-md pr-1 text-left text-[13px] transition-colors hover:bg-side-hover',
   collBtn: 'flex min-w-0 flex-1 items-center gap-1.5 self-stretch pl-0.5 text-left',
@@ -98,8 +104,19 @@ export function SidebarList(p: Props) {
     p.onSearchFocused() // 한 번만 — 다음에 펼칠 땐 검색칸에 안 감
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.focusSearch])
+  useSelGlide(p.bodyRef, view.main, p.phone)
   const { titleHits, bodyHits, wantBody, bodyWaiting } = useSearch(ix, p.store, list.query)
   const searching = list.searchOn && list.query.trim() !== ''
+  // 탭을 바꾸면 목록이 그 탭 쪽에서 6px 흐려졌다 들어온다 (오른쪽 탭이면 오른쪽에서). 찾기 결과로 들고 날 땐 그냥 바뀜
+  //   바뀐 그 그림에서 방향을 정한다(렌더 중 setState — 이전 값에서 파생). 목록 상자는 key로 새로 그려져 CSS 애니메이션이 한 번 돈다
+  const listKey = searching ? 'search' : list.tab
+  const [enter, setEnter] = useState({ key: listKey, anim: '' })
+  if (enter.key !== listKey) {
+    const a = TABS.findIndex((t) => t.tab === enter.key)
+    const b = TABS.findIndex((t) => t.tab === listKey)
+    setEnter({ key: listKey, anim: a < 0 || b < 0 ? '' : b > a ? 'animate-enter-r' : 'animate-enter-l' })
+  }
+  const tabAt = TABS.findIndex((t) => t.tab === list.tab)
   const marks = useMemo(() => linkMarks(ix, p.focusDoc), [ix, p.focusDoc])
   const colls = collectionTree(ix)
   const count = (cid: string) => colls.total.get(cid) ?? 0
@@ -122,11 +139,13 @@ export function SidebarList(p: Props) {
 
   let body: ReactNode
   if (searching) {
-    const rowClass = (id: string) => cx(item.row, view.main === id ? item.on : item.idle)
+    const rowClass = (id: string) => cx(item.row, view.main !== id && item.idle)
+    const sel = (id: string) => view.main === id && <SelBg />
     body = (
       <>
         {titleHits.map(({ doc, alias }) => (
           <DocLink key={doc.id} id={doc.id} onGo={() => p.onPick(doc.id, { find: list.query.trim() })} className={rowClass(doc.id)} data-hit>
+            {sel(doc.id)}
             <span className={item.title}>
               <Marked text={doc.title} query={list.query} />
             </span>
@@ -147,6 +166,7 @@ export function SidebarList(p: Props) {
         )}
         {bodyHits.map(({ doc, anchor, heading, snippet, count }) => (
           <DocLink key={doc.id} id={doc.id} onGo={() => p.onPick(doc.id, { anchor: anchor ?? undefined, find: list.query.trim() })} className={rowClass(doc.id)} data-body-hit={anchor ?? ''}>
+            {sel(doc.id)}
             <span className={item.title}>{doc.title}</span>
             <span className={styles.snippet}>
               {snippet.before}
@@ -313,6 +333,13 @@ export function SidebarList(p: Props) {
         )}
       </div>
       <div className={styles.seg} role="group" aria-label="목록 보기">
+        {/* 폭 = (안쪽 폭 − 버튼 사이 2px들) ÷ 탭 수, 옮기기 = 제 폭 + 2px씩 */}
+        <span
+          aria-hidden
+          className={cx(styles.segThumb, searching && 'opacity-0')}
+          style={{ width: `calc((100% - ${6 + (TABS.length - 1) * 2}px) / ${TABS.length})`, transform: `translateX(calc(${Math.max(tabAt, 0)} * (100% + 2px)))` }}
+          data-seg-thumb
+        />
         {TABS.map(({ tab, label }) => (
           <button
             key={tab}
@@ -331,7 +358,9 @@ export function SidebarList(p: Props) {
       </div>
       <div className={styles.divider} />
       <div className={styles.body} ref={p.bodyRef}>
-        <div className={styles.fill}>{body}</div>
+        <div key={listKey} className={cx(styles.fill, enter.key === listKey && enter.anim, 'motion-reduce:animate-none')}>
+          {body}
+        </div>
       </div>
       <SiteLinks />
     </>

@@ -11,6 +11,7 @@ import { forget, saveNow, seed, type ScrollMap } from './scrollMemory'
 //   flash: 이미 보이는 글로 가려 할 때 그 칸만 반짝
 //   pending: 글이 칸에 놓인 뒤 할 일(Land) — 그 글이 놓인 칸이 본문을 받은 뒤 한 번만 (pane/useScroll useLanding)
 //   dir  : 새 글이 칸에 들어오는 방향 (1 = 오른쪽에서, -1 = 왼쪽에서, 0 = 제자리) — 칸 애니메이션용
+//          rise = 흐름 칸 본문이 세로로 들어오는 쪽 (목록에서 고르기 — open, 12-11). 가로 = 이어읽기 흐름, 세로 = 목록에서 고르기
 // 기록 한 칸 = { view, slot, scroll } — scroll은 그 기록에서 보이던 글들의 칸 안 자리 (hooks/scrollMemory).
 //   새 기록을 쌓기 직전에 지금 기록의 scroll을 적고, 처음 여는 글의 기억은 지운다(맨 위부터 — 분기점 예외는 core/view staleDocs).
 //   뒤로/앞으로로 칸에 새로 들어오는 글은 그 기록의 scroll로 (계속 보이던 칸은 그대로)
@@ -32,22 +33,26 @@ export interface Landing extends Pulse, Land {
 export interface Dir {
   main: number
   rel: number
+  rise: number // 1 = 아래에서, -1 = 위에서, 0 = 안 움직임
 }
-const STILL: Dir = { main: 0, rel: 0 }
+const STILL: Dir = { main: 0, rel: 0, rise: 0 }
 
 // 이전 글·조상 글(브레드크럼의 분기점)로 가면 왼쪽에서, 그 밖(다음 글·새 탭·바로가기)은 오른쪽에서. 탭 사이 이동은 탭 순서대로
 function directionOf(ix: GraphIndex, a: View, action: Action, b: View): Dir {
   const back = (from: string | null, to: string | null) => (from && to && (ix.prevOf.get(from) === to || ix.ancestors(from).includes(to)) ? -1 : 1)
   let main = 0
   let rel = 0
+  let rise = 0
   if (a.main !== b.main) main = action.type === 'step' ? back(a.main, b.main) : action.type === 'promote' ? 1 : 0
+  // 목록(사이드바·첫 화면)에서 고른 글 — 첫 화면에서 링크로 연 글도 (흐름 글이 없어 흐름 칸으로 간다)
+  if (b.main && a.main !== b.main && (action.type === 'open' || (action.type === 'link' && !a.main))) rise = action.type === 'open' ? (action.rise ?? 1) : 1
   const ra = activeOf(a)
   const rb = activeOf(b)
   if (rb && rb !== ra) {
     const i = a.tabs.indexOf(rb)
     rel = i >= 0 ? Math.sign(i - a.active) : action.type === 'step' ? back(ra, rb) : 1
   }
-  return { main, rel }
+  return { main, rel, rise }
 }
 
 interface Saved {

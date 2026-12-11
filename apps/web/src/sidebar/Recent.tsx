@@ -3,7 +3,7 @@ import type { GraphIndex } from '@dumpster/schema'
 import { useMemo } from 'react'
 import { DocLink } from '../ui/DocLink'
 import { md } from '../ui/format'
-import { item } from './shared'
+import { item, SelBg } from './shared'
 
 // 최근 탭 — 고친 날짜순 16개
 export function Recent({ ix, main, onOpen }: { ix: GraphIndex; main: string | null; onOpen: (id: string) => void }) {
@@ -14,7 +14,8 @@ export function Recent({ ix, main, onOpen }: { ix: GraphIndex; main: string | nu
   return (
     <>
       {list.map((d) => (
-        <DocLink key={d.id} id={d.id} onGo={() => onOpen(d.id)} className={cx(item.row, main === d.id ? item.on : item.idle)} data-recent>
+        <DocLink key={d.id} id={d.id} onGo={() => onOpen(d.id)} className={cx(item.row, main !== d.id && item.idle)} data-recent>
+          {main === d.id && <SelBg />}
           <span className={item.title}>{d.title}</span>
           <span className={item.meta}>
             <span className="truncate">{ix.collectionsById.get(d.collectionId)?.title}</span>

@@ -20,6 +20,20 @@ module.exports = {
       boxShadow: {
         pop: 'var(--shadow-pop)',
       },
+      // 들어오기 (12-11 모션) — 곡선·길이는 src/ui/motion QUICK. 끝 값은 안 붙잡는다(backwards) — 끝나면 transform이 안 남는다
+      //   enter-up/down = 본문이 아래·위 12px에서 (사이드바·첫 화면에서 고른 글, pane/Pane) · enter-l/r = 목록이 옆 6px에서 (사이드바 탭)
+      keyframes: {
+        'enter-up': { from: { transform: 'translateY(12px)' } },
+        'enter-down': { from: { transform: 'translateY(-12px)' } },
+        'enter-l': { from: { opacity: '0', transform: 'translateX(-6px)' } },
+        'enter-r': { from: { opacity: '0', transform: 'translateX(6px)' } },
+      },
+      animation: {
+        'enter-up': 'enter-up 0.2s cubic-bezier(0.2, 0, 0, 1) backwards',
+        'enter-down': 'enter-down 0.2s cubic-bezier(0.2, 0, 0, 1) backwards',
+        'enter-l': 'enter-l 0.2s cubic-bezier(0.2, 0, 0, 1) backwards',
+        'enter-r': 'enter-r 0.2s cubic-bezier(0.2, 0, 0, 1) backwards',
+      },
     },
   },
   // 칸 폭에 따라 본문 여백·이전/다음 카드 배치를 바꾼다 (@container / @[560px]:)

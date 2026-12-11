@@ -1,4 +1,4 @@
-import { cx } from '@dumpster/blocks'
+import { cx, docHref } from '@dumpster/blocks'
 import type { GraphIndex } from '@dumpster/schema'
 import { AnimatePresence, m } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
@@ -39,6 +39,16 @@ const styles = {
 
 const dockedWidthOf = (mode: SidebarMode, fullWidth: number) => (mode === 'full' ? fullWidth : mode === 'rail' ? RAIL_WIDTH : 0)
 
+// 목록에서 고른 글의 본문이 들어오는 쪽 (12-11) — 고른 줄이 지금 글(흐름 글) 줄보다 아래면 1(아래에서 올라옴), 위면 -1.
+// 지금 글이 이 목록에 없으면(다른 탭·접힌 컬렉션·첫 화면) 1. 줄 = 트리 행, 없으면 그 글로 가는 링크(최근·태그·찾은 글·'이어짐')
+function riseOf(list: HTMLElement | null, from: string | null, to: string): 1 | -1 {
+  const at = (id: string) => list?.querySelector(`[data-row="${CSS.escape(id)}"]`) ?? list?.querySelector(`a[href="${docHref(id)}"]`)
+  const a = from ? at(from) : null
+  const b = at(to)
+  if (!a || !b) return 1
+  return b.getBoundingClientRect().top < a.getBoundingClientRect().top ? -1 : 1
+}
+
 interface Props {
   sidebar: SidebarState
   phone: boolean // 폰 서랍 — 전체 내용만, 폭 drawerWidth
@@ -52,8 +62,8 @@ interface Props {
   hl: (string | null)[]
   reveal: RevealRequest | null
   tagReq: TagRequest | null // 글 위 #태그 → 태그 목록
-  onOpen: (docId: string, land?: Land) => void // 찾기 결과에서 고른 글이면 land(검색어 · 본문에서 걸린 헤딩)
-  onScan: (docId: string) => void // j/k — 흐름 칸 교체, 기록 덮어씀
+  onOpen: (docId: string, land?: Land, rise?: 1 | -1) => void // 찾기 결과에서 고른 글이면 land(검색어 · 본문에서 걸린 헤딩)
+  onScan: (docId: string, rise: 1 | -1) => void // j/k — 흐름 칸 교체, 기록 덮어씀
   onHome: () => void
 }
 
@@ -97,7 +107,7 @@ export function Sidebar(p: Props) {
     const next = stepRow(ix, p.view, list.folds, p.focusDoc, e.code === 'KeyJ' ? 1 : -1)
     if (!next) return
     e.preventDefault()
-    p.onScan(next)
+    p.onScan(next, e.code === 'KeyJ' ? 1 : -1)
   }, !!p.focusDoc)
 
   // / · Ctrl/⌘+K — 찾기칸으로. /는 글자를 치는 중이면 넘기고, Ctrl+K는 어디서든 (브라우저 검색창 대신)
@@ -144,7 +154,7 @@ export function Sidebar(p: Props) {
 
   // 떠 있는 화면에서 글을 고르면 떠 있던 목록은 레일로
   const pick = (id: string, land?: Land) => {
-    p.onOpen(id, land)
+    p.onOpen(id, land, riseOf(bodyRef.current, p.view.main, id))
     if (overlayOpen) setMode('rail')
   }
   const home = () => {

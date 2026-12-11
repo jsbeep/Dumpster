@@ -1,5 +1,6 @@
 import { Clock, FolderTree, Github, Hash, Linkedin, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { IconButton, IconLink } from '../ui/IconButton'
 import { SITE } from '../ui/site'
 import { isDark, onSystemTheme, toggleTheme } from '../ui/theme'
@@ -13,11 +14,15 @@ export const TABS: { tab: SideTab; icon: LucideIcon; label: string }[] = [
   { tab: 'tags', icon: Hash, label: '태그' },
 ]
 
-// 글 한 줄 (찾은 글·최근·태그) — 제목 + 흐린 한 줄
+// 지금 글 줄의 바탕 — 줄 바탕색 대신 줄 밑에 깐 층 하나라 다른 줄로 미끄러질 수 있다 (useSelGlide, 12-11).
+// -z-10은 목록 상자(SidebarList styles.fill, isolate) 기준 — 모든 줄 글자 밑·사이드바 바탕 위. 줄은 relative만(isolate 금지:
+// 줄마다 쌓임 맥락이면 아래로 미끄러지는 바탕이 지나가는 위 줄 글자를 덮는다)
+export const SelBg = () => <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-md bg-selected" data-sel-bg />
+
+// 글 한 줄 (찾은 글·최근·태그) — 제목 + 흐린 한 줄. 지금 글이면 idle 대신 SelBg를 안에
 export const item = {
-  row: 'flex w-full flex-col gap-0.5 rounded-md px-2 py-1.5 max-[720px]:py-2.5 transition-colors',
+  row: 'relative flex w-full flex-col gap-0.5 rounded-md px-2 py-1.5 max-[720px]:py-2.5 transition-colors',
   idle: 'hover:bg-side-hover',
-  on: 'bg-selected',
   title: 'truncate text-[13px] font-medium text-slate-700',
   meta: 'flex gap-1.5 text-[11px] tabular-nums text-slate-400',
 } as const
@@ -44,7 +49,7 @@ export function ThemeToggle({ size }: { size: 'lg' | 'xl' }) {
   useEffect(() => onSystemTheme(() => setDark(isDark())), [])
   const Icon = dark ? Sun : Moon
   return (
-    <IconButton label={dark ? '라이트 모드' : '다크 모드'} size={size} tone="side" onClick={() => setDark(toggleTheme())}>
+    <IconButton label={dark ? '라이트 모드' : '다크 모드'} size={size} tone="side" onClick={() => toggleTheme((d) => flushSync(() => setDark(d)))}>
       <Icon size={16} />
     </IconButton>
   )

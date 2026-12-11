@@ -2,7 +2,7 @@ import { cx } from '@dumpster/blocks'
 import type { GraphIndex } from '@dumpster/schema'
 import { useMemo } from 'react'
 import { DocLink } from '../ui/DocLink'
-import { item } from './shared'
+import { item, SelBg } from './shared'
 
 // 태그 탭 — 태그 칩(많이 쓴 순) → 고르면 그 태그 글 목록(제목순)
 
@@ -35,7 +35,8 @@ export function Tags(p: { ix: GraphIndex; main: string | null; tag: string | nul
         <>
           <p className={styles.sectionHead}>#{tag}</p>
           {list.map((d) => (
-            <DocLink key={d.id} id={d.id} onGo={() => p.onOpen(d.id)} className={cx(item.row, p.main === d.id ? item.on : item.idle)}>
+            <DocLink key={d.id} id={d.id} onGo={() => p.onOpen(d.id)} className={cx(item.row, p.main !== d.id && item.idle)}>
+              {p.main === d.id && <SelBg />}
               <span className={item.title}>{d.title}</span>
               <span className={item.meta}>{ix.collectionsById.get(d.collectionId)?.title}</span>
             </DocLink>

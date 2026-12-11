@@ -13,7 +13,10 @@ import { ago } from '../ui/format'
 // 폰(좁은 칸 한 줄)에선 다음이 위 — 엄지가 먼저 닿게 (12-11 사용자)
 
 const pg = {
-  card: 'flex min-w-0 flex-col gap-1 rounded-lg border border-line px-4 py-3 transition-colors hover:border-slate-300 hover:bg-hover',
+  card: 'group flex min-w-0 flex-col gap-1 rounded-lg border border-line px-4 py-3 transition-colors hover:border-slate-300 hover:bg-hover',
+  // 카드에 마우스 → 화살표가 갈 쪽으로 2px (12-11) — 칸이 그 쪽에서 들어오는 것과 짝
+  toR: 'transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-hover:translate-x-0.5 motion-reduce:transition-none',
+  toL: 'transition-transform duration-200 ease-[cubic-bezier(0.2,0,0,1)] group-hover:-translate-x-0.5 motion-reduce:transition-none',
   k: 'flex items-center gap-1.5 text-[12.5px] text-slate-500',
   t: 'line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900',
   xc: 'w-fit whitespace-nowrap text-[11.5px] text-slate-400', // 다른 컬렉션 — 알약 대신 흐린 글자
@@ -36,7 +39,7 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
       <DocLink id={nx.id} onGo={step(nx.id)} className={cx(pg.card, 'items-end text-right')} data-pg="next">
         <span className={pg.k}>
           다음
-          <ArrowRight size={14} aria-hidden />
+          <ArrowRight size={14} className={pg.toR} aria-hidden />
         </span>
         <span className={pg.t}>{nx.title}</span>
         {nx.collectionId !== doc.collectionId && <span className={pg.xc}>{colTitle(nx.collectionId)}로 넘어감</span>}
@@ -81,10 +84,10 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
     right = (
       <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line" data-pg-end>
         <span className="border-b border-dashed border-line px-4 py-2 text-right text-[12.5px] text-slate-400">이 갈래의 마지막 글</span>
-        <DocLink id={after.doc.id} onGo={step(after.doc.id)} className="flex min-w-0 flex-col items-end gap-1 px-4 py-3 text-right transition-colors hover:bg-hover" data-pg={after.trunk ? 'trunk' : 'next-branch'}>
+        <DocLink id={after.doc.id} onGo={step(after.doc.id)} className="group flex min-w-0 flex-col items-end gap-1 px-4 py-3 text-right transition-colors hover:bg-hover" data-pg={after.trunk ? 'trunk' : 'next-branch'}>
           <span className={pg.k}>
             {after.trunk ? '본줄기 이어 읽기' : '다음 갈래'}
-            {after.trunk ? <ArrowRight size={14} aria-hidden /> : <GitBranch size={14} aria-hidden />}
+            {after.trunk ? <ArrowRight size={14} className={pg.toR} aria-hidden /> : <GitBranch size={14} aria-hidden />}
           </span>
           <span className={pg.t}>{after.doc.title}</span>
           <span className="line-clamp-1 text-[11.5px] text-slate-400">
@@ -100,7 +103,7 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
   const left = prev ? (
     <DocLink id={prev.id} onGo={step(prev.id)} className={pg.card} data-pg="prev">
       <span className={pg.k}>
-        <ArrowLeft size={14} aria-hidden />
+        <ArrowLeft size={14} className={pg.toL} aria-hidden />
         이전
       </span>
       <span className={pg.t}>{prev.title}</span>

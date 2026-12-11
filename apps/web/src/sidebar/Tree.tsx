@@ -9,24 +9,38 @@ import { DocLink } from '../ui/DocLink'
 import type { DotState } from '../ui/dots'
 import { shapeOf, TreeGraph } from '../ui/TreeGraph'
 import { activeOf, type View } from '../core/view'
+import { SelBg } from './shared'
 
 // 컬렉션 트리 한 개 (design.md §3 "트리 표시") — 행 모양은 mongolive 사이드바 트리(DatabaseTree)
 //   점 모양 = 글 종류 (일반 / 분기점 / 매니페스트), 칠·고리 = 어느 칸에 열려 있나 (11-27 초록 → 무채색 강조색)
 //   흐름 글 = 꽉 찬 점 + 행 바탕 + 굵게, 펼친 탭 = 꽉 찬 점 + 고리 + `연관`, 띠에 있는 탭 = 고리만
+//   행 바탕(흐름 글)은 행 밑에 깐 층(shared SelBg) — 글이 바뀌면 옛 줄에서 미끄러져 온다 (useSelGlide, 12-11)
+//   본문 링크·띠에 마우스 → 그 글 제목 밑에 밑줄이 왼쪽부터 그어진다(떼면 흐려짐). '트리에서 보이기'도 같은 밑줄
+//   (12-11 — 전엔 테두리, 잠깐 호박색 칠이었다가 과해서 밑줄. 본문 링크에 마우스를 올렸을 때 밑줄 색 accent-600과 같다)
 //   점에 마우스를 올리면 범례 (TooltipLayer가 data-legend를 보고 ui/dots의 DotLegend를 띄운다)
 //   흐름 글·펼친 탭 글의 조상 갈래는 접어 둬도 항상 펼친다
 // 줄(git graph식)·점은 ui/TreeGraph (OT 아래 미리보기와 같이 쓴다)
 // 점의 속(속 빈 점)과 고리 틈은 --dot-bg = 그 행의 바탕색 (행 바탕이 바뀌면 같이 바뀐다 — 불투명 색만)
 
 const styles = {
+  // 바탕 층(SelBg, -z-10)은 행마다가 아니라 목록 전체(SidebarList 목록 상자 isolate) 기준으로 깐다 — 행이 제 쌓임 맥락이면
+  // 아래로 미끄러지는 바탕이 지나가는 위 행 글자를 덮는다(뒤 행이 앞 행 위에 그려져서)
   row: 'group relative flex h-7 max-[720px]:h-9 items-center gap-0.5 rounded-md pr-1 text-[13px] transition-colors',
-  rowIdle: '[--dot-bg:var(--side)] hover:bg-side-hover hover:[--dot-bg:var(--side-hover)]',
-  rowSel: 'bg-selected [--dot-bg:rgb(var(--c-selected))]',
-  rowHl: 'ring-[1.5px] ring-inset ring-accent-400',
+  rowIdle: 'hover:bg-side-hover',
+  // 점의 속·고리 틈(--dot-bg) = 그 행에 보이는 바탕 — 둘 중 하나만
+  dotIdle: '[--dot-bg:var(--side)] hover:[--dot-bg:var(--side-hover)]',
+  dotSel: '[--dot-bg:rgb(var(--c-selected))]',
+  // 제목 밑줄 — 제목 글자 폭만큼(글자를 감싼 inline 상자 안, 잘린 제목이면 같이 잘림). 켜지면 왼쪽부터 0.28초에 그어지고,
+  // 꺼지면 0.12초 흐려진 뒤(그동안은 다 그어진 채) 왼쪽 끝으로 되감아 둔다
+  // 글자 상자 끝에서 1.5px 더 아래 — 본문 링크 밑줄(underline-offset 3px)만큼 띄운다. 제목 상자(줄 높이 19.5px)가 2.25px 남아 안 잘림
+  line: 'pointer-events-none absolute inset-x-0 bottom-[-1.5px] h-[1.5px] bg-accent-600 motion-reduce:[transition:none]',
+  lineOn: '[clip-path:inset(0_0_0_0)] [transition:clip-path_280ms_cubic-bezier(0.2,0,0,1)]',
+  lineOff: 'opacity-0 [clip-path:inset(0_100%_0_0)] [transition:opacity_120ms_linear,clip-path_0s_linear_120ms]',
   link: 'flex min-w-0 flex-1 items-stretch self-stretch pl-1',
   // 글자색·굵기는 셋 중 하나만 (cx는 겹치는 클래스를 정리하지 않는다 — 겹치면 CSS 순서로 엉뚱한 게 이김)
-  title: 'min-w-0 flex-1 self-center truncate px-1.5',
+  title: 'min-w-0 flex-1 self-center truncate px-1.5 transition-colors',
   titleIdle: 'text-slate-600',
+  titleHl: 'text-slate-900', // 밑줄 그은 줄
   titleSel: 'font-bold text-slate-900',
   titleAct: 'font-semibold text-slate-900',
   badge: 'shrink-0 whitespace-nowrap px-1 text-[11px] font-semibold text-slate-500',
@@ -41,7 +55,7 @@ interface Props {
   collectionId: string
   view: View
   marks: Map<string, LinkMark>
-  hl: (string | null)[] // 파란 테두리: 본문 링크·띠에 마우스를 올린 글, 트리에서 보이기 한 글
+  hl: (string | null)[] // 제목 밑줄: 본문 링크·띠에 마우스를 올린 글, 트리에서 보이기 한 글
   folds: string[] // 이 컬렉션에서 접은 분기점
   onFold: (docId: string) => void
   onOpen: (docId: string) => void
@@ -70,16 +84,20 @@ export function Tree({ ix, collectionId, view, marks, hl, folds, onFold, onOpen,
     return (
       <m.div key={r.docId} {...(still ? collapseNow : collapseY)} className="overflow-hidden">
         <div
-          className={cx(styles.row, isSel ? styles.rowSel : styles.rowIdle, isHl && styles.rowHl)}
+          className={cx(styles.row, !isSel && styles.rowIdle, isSel ? styles.dotSel : styles.dotIdle)}
           data-row={r.docId}
           data-sel={isSel || undefined}
           data-act={isAct || undefined}
           data-hl={isHl || undefined}
         >
+          {isSel && <SelBg />}
           <DocLink id={r.docId} onGo={() => onOpen(r.docId)} className={styles.link}>
             <TreeGraph row={r} down={down} shape={shape} state={state} legend />
-            <span className={cx(styles.title, isSel ? styles.titleSel : isAct ? styles.titleAct : styles.titleIdle)} data-row-title>
-              {d.title}
+            <span className={cx(styles.title, isSel ? styles.titleSel : isAct ? styles.titleAct : isHl ? styles.titleHl : styles.titleIdle)} data-row-title>
+              <span className="relative">
+                {d.title}
+                <span aria-hidden className={cx(styles.line, isHl ? styles.lineOn : styles.lineOff)} data-hl-line />
+              </span>
             </span>
           </DocLink>
           {from && (

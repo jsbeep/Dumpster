@@ -82,6 +82,18 @@ html[data-slide='prev']::view-transition-old(root) {
 html[data-slide='prev']::view-transition-new(root) {
   animation-name: vt-pop-in;
 }
+/* 테마 바꾸기 (ui/theme toggleTheme, 12-11) — 바꾸는 동안 transition을 다 끈다. 안 끄면 transition-colors가 붙은 것만 늦게 따라와
+   화면이 얼룩지며 바뀐다. 옛·새 화면은 브라우저 기본 크로스페이드, 길이만 조금 길게 */
+html[data-theme-swap] *,
+html[data-theme-swap] *::before,
+html[data-theme-swap] *::after {
+  transition: none !important;
+}
+html[data-theme-swap]::view-transition-old(*),
+html[data-theme-swap]::view-transition-new(*),
+html[data-theme-swap]::view-transition-group(*) {
+  animation-duration: 0.25s;
+}
 @keyframes vt-push-out {
   to {
     transform: translateX(-25%);

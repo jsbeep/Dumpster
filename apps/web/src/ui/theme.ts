@@ -27,7 +27,11 @@ export function paintTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
 }
 
-export function toggleTheme(): boolean {
+// 사이드바 버튼으로 바꾸기. after = 새 테마로 같이 그릴 것(버튼 아이콘) — 바뀐 화면과 한 번에 찍히게 칠한 직후에 부른다
+// 화면 통째로 크로스페이드 (12-11) — 그냥 바꾸면 바탕은 바로, transition-colors가 붙은 글자·아이콘·테두리는 0.15초 늦게 따라와
+// 화면이 얼룩지며 바뀌었다. 바꾸는 동안은 모든 transition을 끄고(html[data-theme-swap], index.css) View Transitions가 옛·새 화면을 겹쳐 흐린다.
+// 지원 안 하는 브라우저·움직임 줄이기면 그냥 바뀐다 (얼룩만 없이)
+export function toggleTheme(after?: (dark: boolean) => void) {
   const next: Theme = isDark() ? 'light' : 'dark'
   forced = null
   try {
@@ -36,8 +40,21 @@ export function toggleTheme(): boolean {
     // 저장이 막힌 창(사생활 보호 등) — 이번 페이지에서만 바뀐다
     forced = next
   }
-  paintTheme()
-  return next === 'dark'
+  const root = document.documentElement
+  const paint = () => {
+    paintTheme()
+    after?.(next === 'dark')
+  }
+  root.dataset.themeSwap = ''
+  const done = () => delete root.dataset.themeSwap
+  if (typeof document.startViewTransition !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    paint()
+    requestAnimationFrame(() => requestAnimationFrame(done)) // 새 색으로 한 번 그린 뒤에 transition을 되살린다
+    return
+  }
+  const t = document.startViewTransition(paint)
+  t.ready.catch(done)
+  t.finished.then(done, done)
 }
 
 // 시스템 설정이 바뀌면 (고른 게 없을 때만 의미 있음) 다시 칠하고 알린다

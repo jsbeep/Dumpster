@@ -37,14 +37,26 @@ export function scrollToEl(el: Element, instant = false) {
   if (sc) scrollElTo(sc, el, 12, instant)
 }
 
-export function scrollToAnchor(sc: HTMLElement | null, anchor: string, instant = false) {
+// mark = 내려앉은 헤딩을 잠깐 칠함 (목차 · 다른 글의 헤딩 링크 [[글#헤딩]], 12-11) — 길게 미끄러진 뒤 '어디 왔지'가 바로 보이게.
+//   본문 찾기로 온 헤딩은 안 칠한다 (찾기가 걸린 글자를 이미 칠한다) · 글 끝 묶음(링크 목록·미리보기)으로 가는 건 칠하기엔 너무 커서 안 칠함
+export function scrollToAnchor(sc: HTMLElement | null, anchor: string, instant = false, mark = false) {
   const el = sc?.querySelector(`#${CSS.escape(anchor)}`)
-  if (el) scrollToEl(el, instant)
+  if (!el) return
+  scrollToEl(el, instant)
+  if (mark) paintSpot(el)
+}
+
+// 찾기 칠하기 색(호박색)으로 잠깐 칠했다 지운다 — Web Animations라 React가 그린 DOM(클래스·노드)은 안 건드린다
+function paintSpot(el: Element) {
+  const amber = getComputedStyle(document.documentElement).getPropertyValue('--c-amber-200').trim()
+  const on = { backgroundColor: `rgb(${amber} / 0.7)`, boxShadow: `0 0 0 5px rgb(${amber} / 0.7)`, borderRadius: '3px' }
+  const off0 = { backgroundColor: `rgb(${amber} / 0)`, boxShadow: `0 0 0 5px rgb(${amber} / 0)`, borderRadius: '3px' }
+  el.animate([on, { ...on, offset: 0.45 }, off0], { duration: 2200, easing: 'ease-out' })
 }
 
 // 이 글을 가리키는 블록 — 본문([data-body])에서 그 글로 가는 첫 링크·임베드를 품은 문단·항목·칸.
-// 칸 위에서 1/3쯤에 놓고(블록이 칸보다 길면 맨 위) 찾기 칠하기 색으로 잠깐 칠했다 지운다. 칠하기는 Web Animations —
-// React가 그린 DOM(클래스·노드)은 안 건드린다. 본문에 링크가 없으면(함께 볼 글·갈래로만 이어짐) 아무것도 안 한다 → 맨 위
+// 칸 위에서 1/3쯤에 놓고(블록이 칸보다 길면 맨 위) 찾기 칠하기 색으로 잠깐 칠했다 지운다(paintSpot).
+// 본문에 링크가 없으면(함께 볼 글·갈래로만 이어짐) 아무것도 안 한다 → 맨 위
 const TEXT_BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, td, th, blockquote, figcaption, dt, dd, summary'
 function landOnLink(root: HTMLElement, sc: HTMLElement, id: string) {
   const a = root.querySelector(`[data-body] a[href="${docHref(id)}"]`)
@@ -56,10 +68,7 @@ function landOnLink(root: HTMLElement, sc: HTMLElement, id: string) {
   const v = viewOf(sc)
   const h = v.bottom - v.top
   scrollElTo(sc, el, el.getBoundingClientRect().height > h * 0.6 ? 12 : h / 3, false)
-  const amber = getComputedStyle(document.documentElement).getPropertyValue('--c-amber-200').trim()
-  const on = { backgroundColor: `rgb(${amber} / 0.7)`, boxShadow: `0 0 0 5px rgb(${amber} / 0.7)`, borderRadius: '3px' }
-  const off0 = { backgroundColor: `rgb(${amber} / 0)`, boxShadow: `0 0 0 5px rgb(${amber} / 0)`, borderRadius: '3px' }
-  el.animate([on, { ...on, offset: 0.45 }, off0], { duration: 2200, easing: 'ease-out' })
+  paintSpot(el)
 }
 
 export interface Spy {
@@ -135,7 +144,7 @@ export function useLanding(
     if (pending.find !== undefined) {
       if (pending.anchor) scrollToAnchor(sc, pending.anchor, true)
       openFind(pending.find, false)
-    } else if (pending.anchor) scrollToAnchor(sc, pending.anchor)
+    } else if (pending.anchor) scrollToAnchor(sc, pending.anchor, false, true)
     if (pending.linkTo && articleRef.current && sc) landOnLink(articleRef.current, sc, pending.linkTo)
   }, [pending, ready, slot, docId, scrollRef, articleRef, openFind])
 }
