@@ -1,6 +1,6 @@
 import { BlockRenderer, cx } from '@dumpster/blocks'
 import type { Doc, GraphIndex } from '@dumpster/schema'
-import { ArrowDownLeft, ArrowUpRight, CornerUpLeft, Link2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, CornerUpLeft, GitFork, Link2 } from 'lucide-react'
 import { memo, useCallback, type RefObject } from 'react'
 import { backlinks, outLinks, seeAlso } from '../core/links'
 import type { Action, Slot, View } from '../core/view'
@@ -11,7 +11,7 @@ import { dateTip, ymd } from '../ui/format'
 import { Crumbs } from './Crumbs'
 import { Links } from './Links'
 import { Pager } from './Pager'
-import { Peek } from './Peek'
+import { Peek, peekWorth } from './Peek'
 import { frame } from './styles'
 
 // 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목 · 날짜·태그·↙↗·함께 볼 글 개수 · 블록
@@ -54,6 +54,7 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
   const bl = backlinks(ix, doc.id)
   const ol = outLinks(ix, doc.id)
   const sa = seeAlso(ix, doc.id)
+  const peek = doc.kind === 'manifest' && peekWorth(ix, doc.collectionId) // OT — 본문 아래 컬렉션 미리보기 + 글 위 '⑂ N편'
 
   return (
     <article
@@ -90,6 +91,12 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
             #{t}
           </button>
         ))}
+        {peek && (
+          <button type="button" className={styles.count} onClick={() => onJump(`colpeek-${slot}`)} data-tt="이 컬렉션 미리보기로" data-count="peek">
+            <GitFork size={14} aria-hidden />
+            {ix.docsByCollection.get(doc.collectionId)?.length ?? 0}편
+          </button>
+        )}
         {bl.length > 0 && (
           <button type="button" className={styles.count} onClick={() => onJump(`links-in-${slot}`)} data-tt={`이 글을 가리키는 글 ${bl.length}개`} data-count="in">
             <ArrowDownLeft size={14} aria-hidden />
@@ -113,7 +120,7 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
       <div data-body>
         <BlockRenderer blocks={doc.blocks} onOpenDoc={onOpenDoc} />
       </div>
-      {doc.kind === 'manifest' && <Peek ix={ix} doc={doc} onStep={(id) => dispatch({ type: 'step', slot, id })} onReveal={onReveal} />}
+      {peek && <Peek ix={ix} doc={doc} anchor={`colpeek-${slot}`} onStep={(id) => dispatch({ type: 'step', slot, id })} onReveal={onReveal} />}
       <footer className="mt-11 flex flex-col gap-7 border-t border-line pt-6">
         <Pager ix={ix} doc={doc} slot={slot} dispatch={dispatch} />
         <Links ix={ix} doc={doc} slot={slot} view={view} dispatch={dispatch} />

@@ -31,19 +31,24 @@ interface Props {
   doc: Doc
   onStep: (docId: string) => void
   onReveal: (docId: string) => void
+  anchor: string // 글 위 '⑂ N편' 버튼이 내려올 자리 (Article)
 }
 
-export function Peek({ ix, doc, onStep, onReveal }: Props) {
+// 미리보기를 그릴 만한가 — OT 하나뿐이고 하위·옆 컬렉션도 없으면 안 그린다 (글 위 '⑂ N편' 버튼도 같이)
+export function peekWorth(ix: GraphIndex, cid: string): boolean {
+  return (ix.docsByCollection.get(cid)?.length ?? 0) > 1 || !!collectionTree(ix).kids.get(cid)?.length || collectionSiblings(ix, cid).list.length > 0
+}
+
+export function Peek({ ix, doc, onStep, onReveal, anchor }: Props) {
   const cid = doc.collectionId
   const peek = useMemo(() => peekTree(ix, cid), [ix, cid])
   const kids = collectionTree(ix).kids.get(cid) ?? []
   const sib = collectionSiblings(ix, cid)
   const col = ix.collectionsById.get(cid)
-  if (peek.rows.length <= 1 && !kids.length && !sib.list.length) return null // OT 하나뿐
   const more = peek.total - peek.rows.length
 
   return (
-    <section className={styles.box} aria-label="이 컬렉션 미리보기" data-colpeek data-nofind>
+    <section id={anchor} className={styles.box} aria-label="이 컬렉션 미리보기" data-colpeek data-nofind>
       <p className={styles.head}>
         <Folder size={13} className="shrink-0" aria-hidden />
         <span className="min-w-0 flex-1 truncate">{col?.path.join(' › ')}</span>

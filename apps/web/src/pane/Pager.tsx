@@ -1,13 +1,16 @@
 import { cx } from '@dumpster/blocks'
 import type { Doc, GraphIndex } from '@dumpster/schema'
-import { ArrowLeft, ArrowRight, GitBranch } from 'lucide-react'
+import { ArrowLeft, ArrowRight, GitBranch, History } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { branchInfo, nextBranch } from '../core/links'
 import type { Action, Slot } from '../core/view'
 import { DocLink } from '../ui/DocLink'
+import { ago } from '../ui/format'
 
 // 이전/다음 — 지금 칸 안에서 (흐름 칸이면 흐름 글, 연관 칸이면 펼친 탭만 바뀜). 다음 글이 여럿이면 갈래 목록,
 // 갈래 끝 글이면 '이 갈래의 마지막 글' 안내 + 남은 갈래(없으면 본줄기)로 바로 가는 카드 (core/links nextBranch)
+// 이전 글이 없으면: OT는 그 자리에 컬렉션에서 최근 고친 글(다시 온 사람이 새로 쓴 데로), 아니면 다음 카드가 두 칸을 다 쓴다 (12-11)
+// 폰(좁은 칸 한 줄)에선 다음이 위 — 엄지가 먼저 닿게 (12-11 사용자)
 
 const pg = {
   card: 'flex min-w-0 flex-col gap-1 rounded-lg border border-line px-4 py-3 transition-colors hover:border-slate-300 hover:bg-hover',
@@ -20,7 +23,8 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
   const prevId = ix.prevOf.get(doc.id)
   const prev = prevId ? ix.docsById.get(prevId) : undefined
   const nexts = ix.nextOf.get(doc.id) ?? []
-  if (!prev && !nexts.length) return null
+  const latest = !prev && doc.kind === 'manifest' ? recentIn(ix, doc) : undefined
+  if (!prev && !nexts.length && !latest) return null
   const step = (id: string) => () => dispatch({ type: 'step', slot, id })
   const after = nextBranch(ix, doc.id)
   const colTitle = (cid: string) => ix.collectionsById.get(cid)?.title
@@ -93,21 +97,44 @@ export function Pager({ ix, doc, slot, dispatch }: { ix: GraphIndex; doc: Doc; s
     right = <span className="flex items-center justify-center rounded-lg border border-dashed border-line px-4 py-3 text-[13px] text-slate-400">마지막 글</span>
   }
 
+  const left = prev ? (
+    <DocLink id={prev.id} onGo={step(prev.id)} className={pg.card} data-pg="prev">
+      <span className={pg.k}>
+        <ArrowLeft size={14} aria-hidden />
+        이전
+      </span>
+      <span className={pg.t}>{prev.title}</span>
+      {prev.collectionId !== doc.collectionId && <span className={pg.xc}>{colTitle(prev.collectionId)}</span>}
+    </DocLink>
+  ) : latest ? (
+    <DocLink id={latest.id} onGo={step(latest.id)} className={pg.card} data-pg="latest">
+      <span className={pg.k}>
+        <History size={14} aria-hidden />
+        최근 고친 글
+      </span>
+      <span className={pg.t}>{latest.title}</span>
+      <span className={pg.xc}>{ago(latest.updatedAt)}</span>
+    </DocLink>
+  ) : null
+
+  // 좁은 칸은 한 줄로 쌓되 다음(right)이 위 — flex-col-reverse. 넓으면 둘씩 (이전 | 다음)
   return (
-    <nav className="grid grid-cols-1 items-start gap-3 @[470px]:grid-cols-[repeat(2,minmax(0,360px))] @[470px]:justify-between" aria-label="이전·다음 글">
-      {prev ? (
-        <DocLink id={prev.id} onGo={step(prev.id)} className={pg.card} data-pg="prev">
-          <span className={pg.k}>
-            <ArrowLeft size={14} aria-hidden />
-            이전
-          </span>
-          <span className={pg.t}>{prev.title}</span>
-          {prev.collectionId !== doc.collectionId && <span className={pg.xc}>{colTitle(prev.collectionId)}</span>}
-        </DocLink>
-      ) : (
-        <span className="hidden @[470px]:block" />
-      )}
-      {right}
+    // 넓을 때 두 카드 높이를 맞춘다(한쪽만 날짜 줄이 있어 들쭉날쭉) — 갈래 목록은 길어서 맞추지 않음
+    <nav
+      className={cx('flex flex-col-reverse gap-3 @[470px]:grid @[470px]:grid-cols-[repeat(2,minmax(0,360px))] @[470px]:justify-between', nexts.length > 1 ? '@[470px]:items-start' : '@[470px]:items-stretch')}
+      aria-label="이전·다음 글"
+    >
+      {left}
+      {right && <div className={cx('flex min-w-0 flex-col [&>*]:flex-1', !left && '@[470px]:col-span-2')}>{right}</div>}
     </nav>
   )
+}
+
+// 컬렉션에서 가장 최근에 고친 글 (자기 빼고) — OT 글 끝 왼쪽 칸
+function recentIn(ix: GraphIndex, doc: Doc): Doc | undefined {
+  let best: Doc | undefined
+  for (const d of ix.docsByCollection.get(doc.collectionId) ?? []) {
+    if (d.id !== doc.id && (!best || Date.parse(d.updatedAt) > Date.parse(best.updatedAt))) best = d
+  }
+  return best
 }
