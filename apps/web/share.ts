@@ -15,7 +15,7 @@ export const SITE_NAME = '헌옷수거함'
 export const SITE_DESCRIPTION = '블로그 만들려고 온몸비틀기'
 export const OG_IMAGE = { file: 'og.png', width: 1200, height: 630 }
 // 구글 서치 콘솔 소유 확인 (URL 접두어 속성 https://jsbeep.github.io/Dumpster/ — HTML 태그 방식의 content 값). 비우면 태그 없음
-export const GOOGLE_SITE_VERIFICATION = ''
+export const GOOGLE_SITE_VERIFICATION = 'RV-tA6wdf4ixiaE7f_VvtqkoCqwwB9eDR8lZ4IgEYwU'
 const FEED_SIZE = 30
 const SNIPPET = 120
 
