@@ -63,14 +63,16 @@ describe('공유 페이지', () => {
 })
 
 describe('방문 집계 태그', () => {
-  it('자동 집계는 끄고 그 사이트 코드로 보낸다', () => {
-    const t = counterTags('jsbeep')
-    expect(t.indexOf('no_onload: true')).toBeLessThan(t.indexOf('count.js')) // 설정이 count.js보다 먼저
-    expect(t).toContain('data-goatcounter="https://jsbeep.goatcounter.com/count"')
-    expect(t).toContain("'#toggle-goatcounter'")
+  const id = 'aa202da2-ff68-4353-9074-638268ea578a'
+  it('자동 집계는 끄고 그 사이트 주소에서만 센다', () => {
+    const t = counterTags(id, 'https://jsbeep.github.io/Dumpster/')
+    expect(t).toContain(`data-website-id="${id}"`)
+    expect(t).toContain('data-auto-track="false"')
+    expect(t).toContain('data-domains="jsbeep.github.io"')
+    expect(t.indexOf("'#toggle-umami'")).toBeLessThan(t.indexOf('script.js')) // 내 방문 빼기가 먼저
   })
-  it('이상한 코드는 빌드를 멈춘다', () => {
-    expect(() => counterTags('a"><script>')).toThrow()
-    expect(() => counterTags('https://x.goatcounter.com')).toThrow()
+  it('이상한 ID는 빌드를 멈춘다', () => {
+    expect(() => counterTags('a"><script>', 'https://x.io/')).toThrow()
+    expect(() => counterTags(`${id}x`, 'https://x.io/')).toThrow()
   })
 })

@@ -1,21 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { shownDocs, type View } from '../core/view'
 
-// 방문 집계(GoatCounter) — vite.config sitePages가 index.html에 window.goatcounter({no_onload})와 count.js를 넣었을 때만.
-// 앱은 pushState로 글을 옮겨 hashchange가 안 생긴다 → 칸에 글이 새로 들어올 때마다 직접 센다 (경로 /d/<id>, 이름 = 글 제목).
-// 빈 화면(첫 화면)은 '/'. 두 칸 사이 초점만 옮기는 건 안 센다
+// 방문 집계(Umami) — vite.config sitePages가 index.html에 Umami script.js(data-auto-track false)를 넣었을 때만.
+// 앱은 pushState로 글을 옮겨 Umami가 스스로 못 센다 → 칸에 글이 새로 들어올 때마다 직접 센다 (주소 <사이트>/d/<id>, 이름 = 글 제목).
+// 빈 화면(첫 화면)은 사이트 주소. 두 칸 사이 초점만 옮기는 건 안 센다
 // 들어온 곳(referrer)은 처음 한 번만 — 그 뒤는 앱 안에서 옮긴 것이라 비운다 (안 비우면 카톡에서 온 사람이 넘긴 글마다 카톡이 찍힌다)
 
 interface Hit {
-  path: string
+  path: string // 사이트 주소 기준 ('.' = 첫 화면)
   title: string
 }
-interface GoatCounter {
-  count?: (vars: { path: string; title: string; referrer?: () => string }) => void
-}
+type Payload = Record<string, unknown> & { url?: string; title?: string; referrer?: string }
 declare global {
   interface Window {
-    goatcounter?: GoatCounter
+    umami?: { track: (f: (p: Payload) => Payload) => void }
   }
 }
 
@@ -23,15 +21,18 @@ let landed = false
 const queue: Hit[] = []
 
 function send(hit: Hit) {
-  const gc = window.goatcounter
-  if (!gc) return // 집계 안 하는 빌드(개발 서버·코드 없음)
-  if (!gc.count) {
-    // count.js(async)가 아직 — 받으면 한꺼번에
-    if (!queue.length) document.querySelector('script[data-goatcounter]')?.addEventListener('load', flush, { once: true })
+  const tag = document.querySelector<HTMLScriptElement>('script[data-website-id]')
+  if (!tag) return // 집계 안 하는 빌드(개발 서버·ID 없음)
+  if (!window.umami) {
+    // script.js(defer)가 아직 — 받으면 한꺼번에
+    if (!queue.length) tag.addEventListener('load', flush, { once: true })
     queue.push(hit)
     return
   }
-  gc.count(landed ? { ...hit, referrer: () => '' } : hit)
+  // 공유 페이지(p/<id>/)도 <base>가 사이트 주소라 baseURI 기준이면 같은 주소가 된다
+  const url = new URL(hit.path, document.baseURI).href
+  const first = !landed
+  window.umami.track((p) => ({ ...p, url, title: hit.title, referrer: first ? p.referrer : '' }))
   landed = true
 }
 function flush() {
@@ -51,10 +52,10 @@ export function usePageCount(view: View, titleOf: (id: string) => string | undef
   useEffect(() => {
     const shown = key ? key.split('\n') : []
     for (const id of hitsOf(before.current, shown)) {
-      if (!id) send({ path: '/', title: home })
+      if (!id) send({ path: '.', title: home })
       else {
         const title = titleOf(id)
-        if (title) send({ path: `/d/${id}`, title }) // 없는 글(옛 주소)은 안 센다
+        if (title) send({ path: `d/${encodeURIComponent(id)}`, title }) // 없는 글(옛 주소)은 안 센다
       }
     }
     before.current = shown

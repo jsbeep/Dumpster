@@ -16,8 +16,8 @@ export const SITE_DESCRIPTION = '블로그 만들려고 온몸비틀기'
 export const OG_IMAGE = { file: 'og.png', width: 1200, height: 630 }
 // 구글 서치 콘솔 소유 확인 (URL 접두어 속성 https://jsbeep.github.io/Dumpster/ — HTML 태그 방식의 content 값). 비우면 태그 없음
 export const GOOGLE_SITE_VERIFICATION = 'RV-tA6wdf4ixiaE7f_VvtqkoCqwwB9eDR8lZ4IgEYwU'
-// 방문 집계 GoatCounter 사이트 코드 (https://<코드>.goatcounter.com). 비우면 집계 없음
-export const GOATCOUNTER = ''
+// 방문 집계 Umami Cloud 사이트 ID (cloud.umami.is → 사이트 설정의 data-website-id). 비우면 집계 없음
+export const UMAMI_WEBSITE_ID = 'aa202da2-ff68-4353-9074-638268ea578a'
 const FEED_SIZE = 30
 const SNIPPET = 120
 
@@ -137,21 +137,22 @@ export const notFound = (site: string) => `<!doctype html>
 </html>
 `
 
-// GoatCounter — 첫 화면 자동 집계는 끄고(no_onload) 앱이 글마다 센다 (src/hooks/usePageCount.ts).
-// 내 방문 빼기: 사이트 주소 뒤에 #toggle-goatcounter를 붙여 열면 이 브라우저는 안 셈/다시 셈.
-// count.js도 같은 걸 보지만 async라 앱이 주소를 먼저 바꿔 버린다 → 여기서 먼저 하고 #를 지운다
-export function counterTags(code: string): string {
-  if (!/^[a-z0-9-]+$/.test(code)) throw new Error(`GoatCounter 코드가 이상함: ${code}`)
+// Umami — 자동 집계는 끄고(data-auto-track false) 앱이 글마다 센다 (src/hooks/usePageCount.ts).
+// data-domains: 그 주소에서 연 것만 셈 (개발 서버·미리 보기는 안 셈).
+// 내 방문 빼기: 사이트 주소 뒤에 #toggle-umami를 붙여 열면 이 브라우저는 안 셈/다시 셈 (Umami가 보는 localStorage umami.disabled).
+// 앱보다 먼저 돌아서(모듈 스크립트는 나중) #를 지운다 — 앱이 이상한 주소로 보고 첫 화면으로 고쳐 쓰기 전에
+export function counterTags(websiteId: string, site: string): string {
+  if (!/^[0-9a-f-]{36}$/.test(websiteId)) throw new Error(`Umami 사이트 ID가 이상함: ${websiteId}`)
   const toggle = [
-    "if (location.hash === '#toggle-goatcounter') {",
-    "        var off = localStorage.getItem('skipgc') === 't'",
-    "        if (off) localStorage.removeItem('skipgc'); else localStorage.setItem('skipgc', 't')",
+    "if (location.hash === '#toggle-umami') {",
+    "        var off = !!localStorage.getItem('umami.disabled')",
+    "        if (off) localStorage.removeItem('umami.disabled'); else localStorage.setItem('umami.disabled', '1')",
     "        alert(off ? '이 브라우저 방문을 다시 셉니다' : '이 브라우저 방문은 이제 안 셉니다')",
     "        history.replaceState(null, '', location.pathname + location.search)",
     '      }',
   ].join('\n')
   return [
-    `<script>\n      window.goatcounter = { no_onload: true }\n      ${toggle}\n    </script>`,
-    `<script data-goatcounter="https://${code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`,
+    `<script>\n      ${toggle}\n    </script>`,
+    `<script defer src="https://cloud.umami.is/script.js" data-website-id="${websiteId}" data-auto-track="false" data-domains="${new URL(site).hostname}"></script>`,
   ].join('\n    ')
 }
