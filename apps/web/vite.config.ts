@@ -3,7 +3,7 @@ import type { Graph } from '@dumpster/schema'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { GOOGLE_SITE_VERIFICATION, META_END, META_START, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf } from './share'
+import { GOATCOUNTER, GOOGLE_SITE_VERIFICATION, META_END, counterTags, META_START, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf } from './share'
 
 // 탐색기 — 빌더 결과물(out/graph.json + out/assets)을 정적 폴더로 그대로 내놓는다.
 // dev는 /graph.json, build는 dist/ 안에 복사돼서 페이지 옆에 같이 간다.
@@ -40,10 +40,12 @@ function rootIcons(): Plugin {
 function sitePages(site: string, graphFile: string): Plugin {
   return {
     name: 'dumpster-site-pages',
-    transformIndexHtml(html) {
+    transformIndexHtml(html, ctx) {
       const tags = metaTags({ url: site, title: SITE_NAME, description: SITE_DESCRIPTION, image: site + OG_IMAGE.file, type: 'website' })
       const verify = GOOGLE_SITE_VERIFICATION ? `\n    <meta name="google-site-verification" content="${GOOGLE_SITE_VERIFICATION}" />` : ''
-      return html.replace('<!-- share-meta -->', `${META_START}\n    ${tags}\n    ${META_END}${verify}`)
+      // 방문 집계는 빌드에만 (개발 서버 방문은 안 셈). 공유 페이지는 이 사본이라 같이 들어간다
+      const counter = GOATCOUNTER && !ctx.server ? `  ${counterTags(GOATCOUNTER)}\n  ` : ''
+      return html.replace('<!-- share-meta -->', `${META_START}\n    ${tags}\n    ${META_END}${verify}`).replace('</head>', `${counter}</head>`)
     },
     // 공유 페이지는 빌드된 index.html(번들 주소가 들어간 것)에서 만든다 → Vite의 html 처리가 끝난 뒤(enforce post)
     enforce: 'post',

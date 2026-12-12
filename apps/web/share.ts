@@ -16,6 +16,8 @@ export const SITE_DESCRIPTION = '블로그 만들려고 온몸비틀기'
 export const OG_IMAGE = { file: 'og.png', width: 1200, height: 630 }
 // 구글 서치 콘솔 소유 확인 (URL 접두어 속성 https://jsbeep.github.io/Dumpster/ — HTML 태그 방식의 content 값). 비우면 태그 없음
 export const GOOGLE_SITE_VERIFICATION = 'RV-tA6wdf4ixiaE7f_VvtqkoCqwwB9eDR8lZ4IgEYwU'
+// 방문 집계 GoatCounter 사이트 코드 (https://<코드>.goatcounter.com). 비우면 집계 없음
+export const GOATCOUNTER = ''
 const FEED_SIZE = 30
 const SNIPPET = 120
 
@@ -134,3 +136,22 @@ export const notFound = (site: string) => `<!doctype html>
   <body><p><a href="${esc(site)}">${SITE_NAME}로 가기</a></p></body>
 </html>
 `
+
+// GoatCounter — 첫 화면 자동 집계는 끄고(no_onload) 앱이 글마다 센다 (src/hooks/usePageCount.ts).
+// 내 방문 빼기: 사이트 주소 뒤에 #toggle-goatcounter를 붙여 열면 이 브라우저는 안 셈/다시 셈.
+// count.js도 같은 걸 보지만 async라 앱이 주소를 먼저 바꿔 버린다 → 여기서 먼저 하고 #를 지운다
+export function counterTags(code: string): string {
+  if (!/^[a-z0-9-]+$/.test(code)) throw new Error(`GoatCounter 코드가 이상함: ${code}`)
+  const toggle = [
+    "if (location.hash === '#toggle-goatcounter') {",
+    "        var off = localStorage.getItem('skipgc') === 't'",
+    "        if (off) localStorage.removeItem('skipgc'); else localStorage.setItem('skipgc', 't')",
+    "        alert(off ? '이 브라우저 방문을 다시 셉니다' : '이 브라우저 방문은 이제 안 셉니다')",
+    "        history.replaceState(null, '', location.pathname + location.search)",
+    '      }',
+  ].join('\n')
+  return [
+    `<script>\n      window.goatcounter = { no_onload: true }\n      ${toggle}\n    </script>`,
+    `<script data-goatcounter="https://${code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`,
+  ].join('\n    ')
+}

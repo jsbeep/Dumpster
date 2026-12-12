@@ -1,6 +1,6 @@
 import type { Doc, Graph } from '@dumpster/schema'
 import { describe, expect, it } from 'vitest'
-import { META_END, META_START, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf, snippetOf } from '../share'
+import { META_END, META_START, counterTags, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf, snippetOf } from '../share'
 import { parseHash } from '../src/core/route'
 
 // 공유 페이지·피드 (share.ts) — 미리보기 태그, 탐색기로 보내는 주소, 글자 이스케이프
@@ -59,5 +59,18 @@ describe('공유 페이지', () => {
     expect(rss.indexOf('나중 글')).toBeLessThan(rss.indexOf('도커')) // 최근 쓴 순
     expect(rss).toContain(`<link>${site}p/b/</link>`)
     expect(sitemap(graph, site)).toContain(`<loc>${site}p/b/</loc><lastmod>2026-11-05</lastmod>`)
+  })
+})
+
+describe('방문 집계 태그', () => {
+  it('자동 집계는 끄고 그 사이트 코드로 보낸다', () => {
+    const t = counterTags('jsbeep')
+    expect(t.indexOf('no_onload: true')).toBeLessThan(t.indexOf('count.js')) // 설정이 count.js보다 먼저
+    expect(t).toContain('data-goatcounter="https://jsbeep.goatcounter.com/count"')
+    expect(t).toContain("'#toggle-goatcounter'")
+  })
+  it('이상한 코드는 빌드를 멈춘다', () => {
+    expect(() => counterTags('a"><script>')).toThrow()
+    expect(() => counterTags('https://x.goatcounter.com')).toThrow()
   })
 })

@@ -9,6 +9,7 @@ import { Home } from './Home'
 import { useDrawerWidth, useMedia } from './hooks/useMedia'
 import { useKeyDown } from './hooks/useKeys'
 import { useOutsideTap } from './hooks/useOutsideTap'
+import { usePageCount } from './hooks/usePageCount'
 import { useView, type Land } from './hooks/useView'
 import { Lightbox, type Zoom } from './Lightbox'
 import { Pane } from './pane/Pane'
@@ -54,6 +55,7 @@ export function Explorer({ store }: { store: Store }) {
     const t = focusDoc ? ix.docsById.get(focusDoc)?.title : undefined
     document.title = t ? `${t} — ${SITE.title}` : SITE.title
   }, [focusDoc, ix])
+  usePageCount(view, (id) => ix.docsById.get(id)?.title, SITE.title)
   const coll = phone ? null : view.collapsed
   const active = activeOf(view)
   // 띠에 들어갈 탭이 있는 쪽만 (왼쪽 = 펼친 탭 앞쪽 + 연관 칸을 접었으면 펼친 탭, 오른쪽 = 뒤쪽)
