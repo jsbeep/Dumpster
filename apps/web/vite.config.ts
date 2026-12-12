@@ -3,7 +3,7 @@ import type { Graph } from '@dumpster/schema'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf } from './share'
+import { GOOGLE_SITE_VERIFICATION, META_END, META_START, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf } from './share'
 
 // 탐색기 — 빌더 결과물(out/graph.json + out/assets)을 정적 폴더로 그대로 내놓는다.
 // dev는 /graph.json, build는 dist/ 안에 복사돼서 페이지 옆에 같이 간다.
@@ -42,15 +42,20 @@ function sitePages(site: string, graphFile: string): Plugin {
     name: 'dumpster-site-pages',
     transformIndexHtml(html) {
       const tags = metaTags({ url: site, title: SITE_NAME, description: SITE_DESCRIPTION, image: site + OG_IMAGE.file, type: 'website' })
-      return html.replace('<!-- share-meta -->', tags)
+      const verify = GOOGLE_SITE_VERIFICATION ? `\n    <meta name="google-site-verification" content="${GOOGLE_SITE_VERIFICATION}" />` : ''
+      return html.replace('<!-- share-meta -->', `${META_START}\n    ${tags}\n    ${META_END}${verify}`)
     },
-    generateBundle() {
+    // 공유 페이지는 빌드된 index.html(번들 주소가 들어간 것)에서 만든다 → Vite의 html 처리가 끝난 뒤(enforce post)
+    enforce: 'post',
+    generateBundle(_, bundle) {
       if (!existsSync(graphFile)) {
         this.warn(`graph.json이 없어 공유 페이지를 못 만듦 (${graphFile}) — pnpm graph 먼저`)
         return
       }
       const graph = JSON.parse(readFileSync(graphFile, 'utf8')) as Graph
-      for (const doc of graph.docs) this.emitFile({ type: 'asset', fileName: `p/${doc.id}/index.html`, source: sharePage(doc, site) })
+      const index = bundle['index.html']
+      if (index?.type !== 'asset') return this.error('index.html이 번들에 없음')
+      for (const doc of graph.docs) this.emitFile({ type: 'asset', fileName: `p/${doc.id}/index.html`, source: sharePage(String(index.source), doc, site) })
       this.emitFile({ type: 'asset', fileName: 'feed.xml', source: feed(graph, site) })
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(graph, site) })
       this.emitFile({ type: 'asset', fileName: '404.html', source: notFound(site) })

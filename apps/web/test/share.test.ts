@@ -1,6 +1,6 @@
 import type { Doc, Graph } from '@dumpster/schema'
 import { describe, expect, it } from 'vitest'
-import { feed, metaTags, notFound, sharePage, sitemap, siteUrlOf, snippetOf } from '../share'
+import { META_END, META_START, feed, metaTags, notFound, sharePage, sitemap, siteUrlOf, snippetOf } from '../share'
 import { parseHash } from '../src/core/route'
 
 // 공유 페이지·피드 (share.ts) — 미리보기 태그, 탐색기로 보내는 주소, 글자 이스케이프
@@ -35,15 +35,20 @@ describe('공유 페이지', () => {
     expect(snippetOf(doc({ sections: [] }))).toBe('블로그 만들려고 온몸비틀기')
   })
 
-  it('og 태그는 전체 주소, 사람은 ../../#/d/<id>로 (탐색기 해시와 같은 꼴)', () => {
-    const html = sharePage(doc(), site)
+  it('공유 페이지 = index.html 사본: 글 태그로 바꾸고, base + 주소만 #/d/<id>로 (리다이렉트 아님)', () => {
+    const index = `<!doctype html><html><head>\n    <meta charset="UTF-8" />\n    <title>헌옷수거함</title>\n    ${META_START}<meta property="og:title" content="헌옷수거함" />${META_END}\n    <script type="module" src="./assets/index-x.js"></script></head><body><div id="root"></div></body></html>`
+    const html = sharePage(index, doc(), site)
     const url = `${site}p/${encodeURIComponent(doc().id)}/`
     expect(html).toContain(`<meta property="og:url" content="${url}" />`)
     expect(html).toContain(`<meta property="og:image" content="${site}og.png" />`)
     expect(html).toContain('<meta property="og:title" content="도커 &lt;설치&gt; &amp; &quot;실험&quot;" />')
-    const target = JSON.parse(/location\.replace\((".*?")\)/.exec(html)![1]) as string
-    expect(target.startsWith('../../#')).toBe(true)
-    expect(parseHash(target.slice('../../'.length))).toEqual({ main: doc().id, rel: null })
+    expect(html).not.toContain('<meta property="og:title" content="헌옷수거함" />') // 사이트 태그는 빠짐
+    expect(html).toContain('<title>도커 &lt;설치&gt; &amp; &quot;실험&quot; · 헌옷수거함</title>')
+    expect(html).not.toContain('location.replace')
+    expect(html.indexOf('<base href="../../" />')).toBeLessThan(html.indexOf('./assets/index-x.js'))
+    const hash = JSON.parse(/document\.baseURI \+ (".*?")\)/.exec(html)![1]) as string
+    expect(parseHash(hash)).toEqual({ main: doc().id, rel: null })
+    expect(() => sharePage('<html></html>', doc(), site)).toThrow()
   })
 
   it('index.html 태그 · 404 · 피드 · 사이트맵', () => {
