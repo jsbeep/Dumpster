@@ -19,6 +19,9 @@ export function parseHash(hash: string): Route {
   return { main: decode(m[1]), rel: m[2] ? decode(m[2]) : null }
 }
 
+// 글 공유 주소 — 빌드가 만드는 p/<id>/index.html (share.ts). 미리보기 봇용 바로가기라 열면 #/d/<id>로 간다
+export const sharePath = (id: string) => `p/${encodeURIComponent(id)}/`
+
 export function hashOf(route: Route): string {
   if (!route.main) return '#/'
   return `#/d/${encodeURIComponent(route.main)}${route.rel ? `/${encodeURIComponent(route.rel)}` : ''}`

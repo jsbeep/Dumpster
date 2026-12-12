@@ -11,10 +11,11 @@ import { dateTip, ymd } from '../ui/format'
 import { Crumbs } from './Crumbs'
 import { Links } from './Links'
 import { Pager } from './Pager'
+import { ShareTitle } from './ShareTitle'
 import { Peek, peekWorth } from './Peek'
 import { frame } from './styles'
 
-// 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목 · 날짜·태그·↙↗·함께 볼 글 개수 · 블록
+// 칸 본문: 컬렉션 이름(→ 트리에서 보기, 트리가 안 보이면 브레드크럼 — Crumbs) · 이어진 곳 · 제목(= 공유 버튼, ShareTitle) · 날짜·태그·↙↗·함께 볼 글 개수 · 블록
 //   · (OT면) 컬렉션 미리보기 Peek · 이전/다음 카드 · 연결 목록 · 글 끝 여백(frame.tail)
 
 const styles = {
@@ -79,7 +80,7 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
         </DocLink>
       )}
       <h1 className={styles.title} data-title>
-        {doc.title}
+        <ShareTitle id={doc.id} title={doc.title} />
       </h1>
       <div className={styles.meta} data-nofind>
         {/* 날짜 — 마우스를 올리거나 손가락으로 누르면 자세히 (data-tt-tap, ui/TooltipLayer) */}

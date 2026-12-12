@@ -181,6 +181,15 @@ export function checkLeaks(opts: LeakOptions): LeakCheck[] {
       .map((f) => ({ summary: '올라가면 안 되는 파일', detail: f })),
   })
 
+  // 8. 공유 페이지(p/<id>/index.html)는 graph에 있는 글만 — 비공개 글 제목·설명이 담긴 페이지가 남으면 안 된다
+  const ids = new Set(graph.docs.map((d) => d.id))
+  const shareDir = join(opts.distDir, 'p')
+  const shared = existsSync(shareDir) ? readdirSync(shareDir).map((f) => f.normalize('NFC')) : []
+  checks.push({
+    name: '공유 페이지',
+    problems: shared.filter((id) => !ids.has(id)).map((id) => ({ summary: 'graph에 없는 글의 공유 페이지', detail: `p/${id}` })),
+  })
+
   return checks
 }
 

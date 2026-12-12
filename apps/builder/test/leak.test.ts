@@ -84,6 +84,15 @@ describe('유출 검사', () => {
     expect(failed()['그림']?.map((p) => p.summary)).toEqual(['graph가 쓰는데 없는 그림'])
   })
 
+  it('공유 페이지는 graph에 있는 글만', () => {
+    const id = graphOf().docs[0].id
+    mkdirSync(join(dist, 'p', id), { recursive: true })
+    writeFileSync(join(dist, 'p', id, 'index.html'), '<title>ok</title>')
+    expect(failed()).toEqual({})
+    mkdirSync(join(dist, 'p', '통장-비번-2611041940'), { recursive: true })
+    expect(failed()['공유 페이지']?.map((p) => p.detail)).toEqual(['p/통장-비번-2611041940'])
+  })
+
   it('공개 목록 밖 컬렉션 · 문서 0개 · .md 파일', () => {
     const g = graphOf()
     g.collections[0].path = ['비밀 금고']

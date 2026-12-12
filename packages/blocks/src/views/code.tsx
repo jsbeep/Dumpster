@@ -6,7 +6,7 @@ import { useStyles } from '../styles'
 // 색은 전부 --code-* 변수(bg-code-bg …) — slate 단계는 다크에서 뒤집혀서 코드 바탕으로 못 쓴다
 
 // http로 띄운 Pi 개발 서버처럼 clipboard API가 없는 곳을 위해 옛 방식도
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard) {
       await navigator.clipboard.writeText(text)
