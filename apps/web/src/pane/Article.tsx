@@ -21,7 +21,12 @@ import { frame } from './styles'
 const styles = {
   cfrom: 'mt-1.5 flex w-fit max-w-full items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-[12.5px] text-slate-500 transition-colors press:text-slate-900',
   title: 'mt-2 text-[24px] font-bold leading-[1.3] tracking-[-0.02em] text-slate-900 [text-wrap:balance] @[560px]:text-[28px]',
-  meta: 'mb-[26px] mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] tabular-nums text-slate-500',
+  // 메타 줄 = 묶음 셋(날짜 | #태그 | ⑂↙↗🔗). 좁으면 묶음째 다음 줄로, | 는 같은 줄 묶음 사이에만 (12-12):
+  // 묶음마다 왼쪽 여백 + 그 가운데 |, 줄을 같은 폭만큼 왼쪽으로 당기고 바깥에서 잘라 줄 맨 앞 | 는 안 보인다.
+  // 바깥 -mx-1 px-1 = 버튼 마우스 바탕(-mx-1)이 잘리지 않게
+  meta: '-mx-1 mb-[26px] mt-2.5 overflow-hidden px-1 text-[13px] tabular-nums text-slate-500',
+  metaRow: '-ml-[21px] flex flex-wrap items-center gap-y-1',
+  metaGroup: "relative ml-[21px] flex flex-wrap items-center gap-x-3 gap-y-1 before:absolute before:-left-[13px] before:top-0 before:text-slate-300 before:content-['|']",
   // 날짜(툴팁 = 쓴 날 자세히 · 얼마 전 · 고친 날)·#태그(→ 사이드바 태그 목록) — 글자 그대로, 누를 수 있는 티는 마우스 바탕만
   metaBtn: '-mx-1 rounded px-1 transition-colors press:bg-hover press:text-slate-900',
   // ↙↗·함께 볼 글 개수 — 알약 대신 글자 + 아이콘
@@ -83,39 +88,51 @@ export const Article = memo(function Article({ ix, doc, slot, view, crumbs, tocR
         <ShareTitle id={doc.id} title={doc.title} />
       </h1>
       <div className={styles.meta} data-nofind>
-        {/* 날짜 — 마우스를 올리거나 손가락으로 누르면 자세히 (data-tt-tap, ui/TooltipLayer) */}
-        <button type="button" className={styles.metaBtn} data-tt={dateTip(doc.createdAt, doc.updatedAt)} data-tt-tap data-tt-align="left" data-date>
-          {ymd(doc.createdAt)}
-        </button>
-        {doc.tags.map((t) => (
-          <button key={t} type="button" className={styles.metaBtn} onClick={() => onTag(t)} data-tt={`#${t} 글 모아 보기`} data-tag={t}>
-            #{t}
-          </button>
-        ))}
-        {peek && (
-          <button type="button" className={styles.count} onClick={() => onJump(`colpeek-${slot}`)} data-tt="이 컬렉션 미리보기로" data-count="peek">
-            <GitFork size={14} aria-hidden />
-            {ix.docsByCollection.get(doc.collectionId)?.length ?? 0}편
-          </button>
-        )}
-        {bl.length > 0 && (
-          <button type="button" className={styles.count} onClick={() => onJump(`links-in-${slot}`)} data-tt={`이 글을 가리키는 글 ${bl.length}개`} data-count="in">
-            <ArrowDownLeft size={14} aria-hidden />
-            {bl.length}
-          </button>
-        )}
-        {ol.length > 0 && (
-          <button type="button" className={styles.count} onClick={() => onJump(`links-out-${slot}`)} data-tt={`이 글이 가리키는 글 ${ol.length}개`} data-count="out">
-            <ArrowUpRight size={14} aria-hidden />
-            {ol.length}
-          </button>
-        )}
-        {sa.length > 0 && (
-          <button type="button" className={styles.count} onClick={() => onJump(`links-sa-${slot}`)} data-tt={`함께 볼 글 ${sa.length}개`} data-count="sa">
-            <Link2 size={14} aria-hidden />
-            {sa.length}
-          </button>
-        )}
+        <div className={styles.metaRow}>
+          <span className={styles.metaGroup}>
+            {/* 날짜 — 마우스를 올리거나 손가락으로 누르면 자세히 (data-tt-tap, ui/TooltipLayer) */}
+            <button type="button" className={styles.metaBtn} data-tt={dateTip(doc.createdAt, doc.updatedAt)} data-tt-tap data-tt-align="left" data-date>
+              {ymd(doc.createdAt)}
+            </button>
+          </span>
+          {doc.tags.length > 0 && (
+            <span className={styles.metaGroup} data-meta="tags">
+              {doc.tags.map((t) => (
+                <button key={t} type="button" className={styles.metaBtn} onClick={() => onTag(t)} data-tt={`#${t} 글 모아 보기`} data-tag={t}>
+                  #{t}
+                </button>
+              ))}
+            </span>
+          )}
+          {(peek || bl.length > 0 || ol.length > 0 || sa.length > 0) && (
+            <span className={styles.metaGroup} data-meta="links">
+              {peek && (
+                <button type="button" className={styles.count} onClick={() => onJump(`colpeek-${slot}`)} data-tt="이 컬렉션 미리보기로" data-count="peek">
+                  <GitFork size={14} aria-hidden />
+                  {ix.docsByCollection.get(doc.collectionId)?.length ?? 0}편
+                </button>
+              )}
+              {bl.length > 0 && (
+                <button type="button" className={styles.count} onClick={() => onJump(`links-in-${slot}`)} data-tt={`이 글을 가리키는 글 ${bl.length}개`} data-count="in">
+                  <ArrowDownLeft size={14} aria-hidden />
+                  {bl.length}
+                </button>
+              )}
+              {ol.length > 0 && (
+                <button type="button" className={styles.count} onClick={() => onJump(`links-out-${slot}`)} data-tt={`이 글이 가리키는 글 ${ol.length}개`} data-count="out">
+                  <ArrowUpRight size={14} aria-hidden />
+                  {ol.length}
+                </button>
+              )}
+              {sa.length > 0 && (
+                <button type="button" className={styles.count} onClick={() => onJump(`links-sa-${slot}`)} data-tt={`함께 볼 글 ${sa.length}개`} data-count="sa">
+                  <Link2 size={14} aria-hidden />
+                  {sa.length}
+                </button>
+              )}
+            </span>
+          )}
+        </div>
       </div>
       {/* data-body: '이 글을 가리키는 글'로 왔을 때 가리키는 링크를 본문에서만 찾는다 (브레드크럼·글 끝 목록 빼고) */}
       <div data-body>
